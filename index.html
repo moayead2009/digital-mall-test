@@ -9,246 +9,193 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; overflow: hidden; }
-  body {
-    font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
-    background: #9fd3ee; color: #fff;
-    user-select: none; -webkit-user-select: none;
-  }
+  body { font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif; background: #20262c; color: #fff; user-select: none; -webkit-user-select: none; }
   #scene { position: fixed; inset: 0; touch-action: none; cursor: grab; outline: none; }
   #scene:active { cursor: grabbing; }
   canvas { display: block; }
   button { font-family: inherit; }
-  button:focus-visible { outline: 4px solid #ffd166; outline-offset: 2px; }
+  button:focus-visible, input:focus-visible { outline: 4px solid #e8b34b; outline-offset: 2px; }
 
-  /* ---------- top directory bar (helper only — main flow is walking) ---------- */
-  #topbar {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    padding: 8px 12px;
-    background: linear-gradient(180deg, rgba(10,38,64,.92), rgba(10,38,64,.80));
-    border-bottom: 3px solid #ffd166;
-  }
-  #topbar .label { font-size: 20px; font-weight: 900; white-space: nowrap; line-height: 1.15; }
-  #topbar .label span { color: #ffd166; }
-  #topbar .sub { font-size: 14px; font-weight: 600; opacity: .92; white-space: normal; }
-  #where { color: #8be9c9; font-weight: 800; }
-  .dir-btn {
-    min-height: 50px; padding: 7px 15px; border-radius: 999px;
-    border: 2px solid rgba(255,255,255,.45);
-    background: rgba(255,255,255,.10); color: #fff;
-    font-size: 17px; font-weight: 800; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 8px;
-  }
-  .dir-btn:hover { background: rgba(255,255,255,.26); border-color: #ffd166; }
-  .dir-btn .dot { width: 15px; height: 15px; border-radius: 50%; flex: none; border: 2px solid rgba(255,255,255,.85); }
+  #topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    padding: 8px 12px; background: rgba(24,30,36,.94); border-bottom: 2px solid #e8b34b; }
+  #topbar .label { font-size: 20px; font-weight: 800; line-height: 1.15; margin-right: 4px; }
+  #topbar .label span { color: #e8b34b; }
+  #topbar .sub { font-size: 14px; font-weight: 600; opacity: .92; }
+  #where { color: #9fd8b4; font-weight: 800; }
+  .dir-btn { min-height: 46px; padding: 5px 11px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.4);
+    background: rgba(255,255,255,.08); color: #fff; font-size: 15.5px; font-weight: 750; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px; }
+  .dir-btn:hover { background: rgba(255,255,255,.2); border-color: #e8b34b; }
+  .dir-btn .dot { width: 13px; height: 13px; border-radius: 3px; flex: none; border: 1.5px solid rgba(255,255,255,.8); }
 
-  /* ---------- help + toast + greeting ---------- */
-  #help {
-    position: fixed; left: 50%; transform: translateX(-50%); top: 118px; z-index: 9;
-    text-align: center; pointer-events: none;
-    background: rgba(10,38,64,.88); border: 3px solid rgba(255,209,102,.85);
-    border-radius: 18px; padding: 12px 24px; max-width: min(94vw, 900px);
-    font-size: 24px; font-weight: 800; line-height: 1.4;
-  }
-  #help .sub { display: block; font-size: 18px; font-weight: 700; opacity: .95; margin-top: 2px; }
-  #help .key {
-    display: inline-block; min-width: 34px; padding: 1px 8px; margin: 0 2px;
-    border: 2px solid rgba(255,255,255,.75); border-bottom-width: 4px; border-radius: 8px;
-    background: rgba(255,255,255,.14); font-size: 22px; line-height: 1.25; vertical-align: middle;
-  }
-  #help .key.lit { background: #ffd166; color: #14304d; border-color: #ffffff; }
-  #toast {
-    position: fixed; z-index: 40; left: 50%; top: 262px;
-    transform: translate(-50%, -14px); opacity: 0; pointer-events: none;
-    background: #ffd166; color: #14304d; font-size: 20px; font-weight: 900;
-    padding: 13px 26px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.4);
-    transition: opacity .25s, transform .25s; max-width: 94vw; text-align: center;
-  }
-  #toast.show { opacity: 1; transform: translate(-50%, 0); }
-  #greeting {
-    position: fixed; z-index: 12; left: 50%; transform: translateX(-50%);
-    top: 262px;
-    background: #ffffff; color: #14304d; border: 3px solid #14304d;
-    font-size: 19px; font-weight: 800; line-height: 1.3;
-    padding: 11px 20px; border-radius: 20px; max-width: min(92vw, 560px);
-    text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,.35);
-    opacity: 0; pointer-events: none; transition: opacity .25s;
-  }
+  #help { position: fixed; left: 50%; transform: translateX(-50%); top: 96px; z-index: 9; text-align: center; pointer-events: none;
+    background: rgba(24,30,36,.9); border: 2px solid rgba(232,179,75,.8); border-radius: 12px; padding: 10px 22px;
+    max-width: min(94vw, 920px); font-size: 22px; font-weight: 750; line-height: 1.4; transition: opacity .6s; }
+  #help.faded { opacity: .55; }
+  #help .sub { display: block; font-size: 17px; font-weight: 650; margin-top: 2px; }
+  #help .key { display: inline-block; min-width: 32px; padding: 1px 7px; margin: 0 2px; border: 2px solid rgba(255,255,255,.7);
+    border-bottom-width: 4px; border-radius: 7px; background: rgba(255,255,255,.12); font-size: 20px; line-height: 1.25; vertical-align: middle; }
+  #help .key.lit { background: #e8b34b; color: #20262c; border-color: #fff; }
+  #toast { position: fixed; z-index: 45; left: 50%; top: 300px; transform: translate(-50%,-14px); opacity: 0; pointer-events: none;
+    background: #e8b34b; color: #20262c; font-size: 20px; font-weight: 850; padding: 12px 24px; border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.45); transition: opacity .25s, transform .25s; max-width: 94vw; text-align: center; }
+  #toast.show { opacity: 1; transform: translate(-50%,0); }
+  #greeting { position: fixed; z-index: 12; left: 50%; transform: translateX(-50%); top: 238px; background: #fff; color: #20262c;
+    border: 2.5px solid #20262c; font-size: 19px; font-weight: 750; line-height: 1.3; padding: 10px 18px; border-radius: 14px;
+    max-width: min(92vw, 580px); text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .25s; }
   #greeting.show { opacity: 1; }
-  #greeting b { color: #0b6e4f; }
+  #greeting b { color: #2e6b4f; }
 
-  /* ---------- big GRAB / CHECKOUT action ---------- */
-  #actionBtn {
-    position: fixed; z-index: 13; left: 50%; transform: translateX(-50%);
-    bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    min-height: 72px; min-width: min(420px, 88vw); padding: 12px 30px;
-    border-radius: 999px; border: 4px solid #ffffff;
-    background: #0b8a5f; color: #fff;
-    font-size: 26px; font-weight: 900; cursor: pointer;
-    box-shadow: 0 14px 36px rgba(0,0,0,.45);
-    display: none;
-  }
+  #actionBtn { position: fixed; z-index: 13; left: 50%; transform: translateX(-50%);
+    bottom: calc(92px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    min-height: 72px; min-width: min(440px, 88vw); padding: 11px 28px; border-radius: 14px; border: 3px solid #fff;
+    background: #2e6b4f; color: #fff; font-size: 26px; font-weight: 850; cursor: pointer;
+    box-shadow: 0 14px 36px rgba(0,0,0,.5); display: none; }
   #actionBtn.show { display: block; }
-  #actionBtn.checkout { background: #c2185b; }
+  #actionBtn.checkout { background: #8c2f4a; }
   #actionBtn:active { transform: translateX(-50%) scale(.97); }
-  #actionBtn small { display: block; font-size: 17px; font-weight: 800; opacity: .95; }
-
-  /* ---------- buggy pill (the 3D buggy is at the bottom of the view) ---------- */
-  #buggyPill {
-    position: fixed; z-index: 13; left: 50%; transform: translateX(-50%);
-    bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    min-height: 60px; padding: 9px 24px; border-radius: 999px;
-    border: 3px solid #14304d; background: #ffd166; color: #14304d;
-    font-size: 20px; font-weight: 900; cursor: pointer;
-    box-shadow: 0 10px 28px rgba(0,0,0,.4); white-space: nowrap;
-  }
+  #actionBtn small { display: block; font-size: 16.5px; font-weight: 700; opacity: .96; }
+  #askBtn { position: fixed; z-index: 13; right: 18px;
+    bottom: calc(196px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    min-height: 64px; padding: 10px 22px; border-radius: 14px; border: 3px solid #fff; background: #2f4a67; color: #fff;
+    font-size: 21px; font-weight: 850; cursor: pointer; box-shadow: 0 12px 30px rgba(0,0,0,.5); display: none; }
+  #askBtn.show { display: block; }
+  #askBtn small { display: block; font-size: 14.5px; font-weight: 700; opacity: .95; }
+  #buggyPill { position: fixed; z-index: 13; left: 50%; transform: translateX(-50%);
+    bottom: calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    min-height: 60px; padding: 9px 24px; border-radius: 12px; border: 2.5px solid #20262c; background: #e8b34b; color: #20262c;
+    font-size: 20px; font-weight: 850; cursor: pointer; box-shadow: 0 10px 28px rgba(0,0,0,.45); white-space: nowrap; }
   #buggyPill:active { transform: translateX(-50%) scale(.97); }
 
-  /* ---------- joystick ---------- */
-  #joy {
-    position: fixed; z-index: 11; left: 18px;
-    bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    width: 128px; height: 128px; border-radius: 50%;
-    background: rgba(10,38,64,.45); border: 3px solid rgba(255,255,255,.65);
-    touch-action: none;
-  }
-  #joyKnob {
-    position: absolute; left: 50%; top: 50%; width: 56px; height: 56px;
-    margin: -28px 0 0 -28px; border-radius: 50%;
-    background: #ffd166; border: 3px solid #14304d;
-    box-shadow: 0 4px 14px rgba(0,0,0,.35); pointer-events: none;
-  }
-  #joyLabel {
-    position: fixed; z-index: 11; left: 18px; width: 128px; text-align: center;
-    bottom: calc(68px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    font-size: 16px; font-weight: 800; color: #fff;
-    text-shadow: 0 1px 5px rgba(0,0,0,.75); pointer-events: none;
-  }
-
-  /* ---------- walk / turn buttons ---------- */
-  #pad {
-    position: fixed; z-index: 11; right: 18px;
-    bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    display: flex; gap: 10px; align-items: flex-end;
-  }
-  .pad-btn {
-    width: 72px; min-height: 72px; border-radius: 20px;
-    border: 3px solid rgba(255,255,255,.65);
-    background: rgba(10,38,64,.75); color: #fff;
-    font-size: 17px; font-weight: 800; cursor: pointer; touch-action: none;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  }
+  #joy { position: fixed; z-index: 11; left: 18px; bottom: calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width: 128px; height: 128px; border-radius: 50%; background: rgba(24,30,36,.5); border: 2.5px solid rgba(255,255,255,.65); touch-action: none; }
+  #joyKnob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
+    background: #e8b34b; border: 2.5px solid #20262c; box-shadow: 0 4px 14px rgba(0,0,0,.4); pointer-events: none; }
+  #joyLabel { position: fixed; z-index: 11; left: 18px; width: 128px; text-align: center;
+    bottom: calc(68px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    font-size: 16px; font-weight: 800; color: #fff; text-shadow: 0 1px 5px rgba(0,0,0,.8); pointer-events: none; }
+  #pad { position: fixed; z-index: 11; right: 18px; bottom: calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    display: flex; gap: 10px; align-items: flex-end; }
+  .pad-btn { width: 72px; min-height: 72px; border-radius: 14px; border: 2.5px solid rgba(255,255,255,.65);
+    background: rgba(24,30,36,.78); color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; touch-action: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
   .pad-btn .arrow { font-size: 26px; line-height: 1; }
-  .pad-btn:active, .pad-btn.held { background: #ffd166; color: #14304d; }
-  #btnWalk { min-height: 94px; background: rgba(11,110,79,.88); }
-  #btnWalk:active, #btnWalk.held { background: #ffd166; color: #14304d; }
+  .pad-btn:active, .pad-btn.held { background: #e8b34b; color: #20262c; }
+  #btnWalk { min-height: 94px; background: rgba(46,107,79,.9); }
+  #btnWalk:active, #btnWalk.held { background: #e8b34b; color: #20262c; }
 
-  /* ---------- modal panel: buggy list / checkout / receipt ---------- */
-  #panelWrap {
-    position: fixed; inset: 0; z-index: 30; display: none;
-    background: rgba(6,24,42,.55);
-  }
-  #panelWrap.open { display: block; }
-  #panel {
-    position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
-    width: min(440px, calc(100vw - 28px));
-    max-height: calc(100dvh - 36px); overflow-y: auto;
-    background: #0d2c47; border: 3px solid #ffd166; border-radius: 24px;
-    padding: 22px; box-shadow: 0 18px 50px rgba(0,0,0,.5);
-  }
-  #panel .kicker { font-size: 15px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: #ffd166; }
-  #panel h2 { margin: 4px 0 12px; font-size: 34px; line-height: 1.1; }
-  #panel .empty { font-size: 20px; line-height: 1.45; }
-  .row {
-    display: flex; align-items: center; gap: 13px;
-    background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.16);
-    border-radius: 16px; padding: 12px 15px; margin-bottom: 10px;
-  }
-  .row .swatch { width: 40px; height: 40px; border-radius: 11px; flex: none; border: 2px solid rgba(255,255,255,.7); }
+  .wrap { position: fixed; inset: 0; z-index: 30; display: none; background: rgba(10,14,18,.55); }
+  .wrap.open { display: block; }
+  .sheet { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); width: min(460px, calc(100vw - 28px));
+    max-height: calc(100dvh - 36px); overflow-y: auto; background: #232b32; border: 2.5px solid #e8b34b; border-radius: 16px;
+    padding: 22px; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+  .sheet .kicker { font-size: 15px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #e8b34b; }
+  .sheet h2 { margin: 4px 0 12px; font-size: 33px; line-height: 1.12; }
+  .sheet .empty { font-size: 20px; line-height: 1.45; }
+  .test-banner { background: #8c2f4a; color: #fff; font-size: 22px; font-weight: 900; text-align: center;
+    padding: 11px 12px; border-radius: 10px; margin: 0 0 14px; letter-spacing: .02em; }
+  .row { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.07); border: 1.5px solid rgba(255,255,255,.16);
+    border-radius: 12px; padding: 11px 14px; margin-bottom: 9px; }
+  .row .swatch { width: 38px; height: 38px; border-radius: 8px; flex: none; border: 2px solid rgba(255,255,255,.7); }
   .row .info { flex: 1; min-width: 0; }
-  .row .name { font-size: 20px; font-weight: 800; line-height: 1.2; }
+  .row .name { font-size: 19.5px; font-weight: 800; line-height: 1.2; }
   .row .from { font-size: 15px; opacity: .85; }
-  .row .price { font-size: 20px; font-weight: 900; color: #ffd166; white-space: nowrap; }
-  .remove-btn {
-    min-height: 50px; padding: 8px 16px; border-radius: 999px; flex: none;
-    border: 2px solid #ff8fa3; background: transparent; color: #ffb3c1;
-    font-size: 17px; font-weight: 800; cursor: pointer;
-  }
-  .totals { border-top: 3px dashed rgba(255,255,255,.4); margin-top: 14px; padding-top: 12px; }
+  .row .price { font-size: 19.5px; font-weight: 850; color: #e8b34b; white-space: nowrap; }
+  .remove-btn { min-height: 48px; padding: 7px 14px; border-radius: 10px; flex: none; border: 2px solid #d98a9e;
+    background: transparent; color: #f0b7c4; font-size: 16.5px; font-weight: 800; cursor: pointer; }
+  .totals { border-top: 2.5px dashed rgba(255,255,255,.4); margin-top: 13px; padding-top: 11px; }
   .totals .line { display: flex; justify-content: space-between; font-size: 20px; font-weight: 700; padding: 3px 2px; }
-  .totals .grand { font-size: 27px; font-weight: 900; color: #ffd166; }
-  .big-btn {
-    width: 100%; min-height: 66px; margin-top: 14px; border-radius: 999px; border: none;
-    background: #0b8a5f; color: #fff; font-size: 23px; font-weight: 900; cursor: pointer;
-  }
-  .big-btn.pay { background: #c2185b; }
-  .big-btn:disabled { background: #5a6b7a; cursor: default; }
-  .ghost-btn {
-    width: 100%; min-height: 58px; margin-top: 10px; border-radius: 999px;
-    border: 3px solid rgba(255,255,255,.6); background: transparent; color: #fff;
-    font-size: 20px; font-weight: 800; cursor: pointer;
-  }
-  .receipt { background: #fff; color: #14304d; border-radius: 16px; padding: 18px; }
-  .receipt .paid { font-size: 30px; font-weight: 900; color: #0b6e4f; text-align: center; }
-  .receipt .line { display: flex; justify-content: space-between; font-size: 19px; font-weight: 700; padding: 3px 0; }
-  .receipt .grand { font-size: 25px; font-weight: 900; border-top: 2px dashed #14304d; margin-top: 8px; padding-top: 8px; }
-  .receipt .thanks { text-align: center; font-size: 19px; font-weight: 800; margin-top: 10px; }
-  #err {
-    position: fixed; z-index: 50; inset: auto 12px 12px 12px; display: none;
-    background: #7a1020; color: #fff; font-size: 18px; font-weight: 700;
-    padding: 16px 20px; border-radius: 16px;
-  }
+  .totals .grand { font-size: 27px; font-weight: 900; color: #e8b34b; }
+  .big-btn { width: 100%; min-height: 66px; margin-top: 13px; border-radius: 12px; border: none; background: #2e6b4f;
+    color: #fff; font-size: 22.5px; font-weight: 850; cursor: pointer; padding: 10px 14px; }
+  .big-btn.pay { background: #8c2f4a; }
+  .ghost-btn { width: 100%; min-height: 57px; margin-top: 9px; border-radius: 12px; border: 2.5px solid rgba(255,255,255,.6);
+    background: transparent; color: #fff; font-size: 19.5px; font-weight: 800; cursor: pointer; }
+  .receipt { background: #f7f5ef; color: #20262c; border-radius: 12px; padding: 18px; }
+  .receipt .paid { font-size: 29px; font-weight: 900; color: #2e6b4f; text-align: center; }
+  .receipt .test { font-size: 20px; font-weight: 900; color: #8c2f4a; text-align: center; margin: 4px 0 10px; }
+  .receipt .line { display: flex; justify-content: space-between; gap: 14px; font-size: 18.5px; font-weight: 700; padding: 3px 0; }
+  .receipt .grand { font-size: 24px; font-weight: 900; border-top: 2px dashed #20262c; margin-top: 8px; padding-top: 8px; }
+  .receipt .thanks { text-align: center; font-size: 18.5px; font-weight: 800; margin-top: 10px; line-height: 1.4; }
+
+  /* staff live chat */
+  #chatSheet { display: flex; flex-direction: column; overflow: hidden; height: min(760px, calc(100dvh - 36px)); }
+  #chatHead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  #chatAvatar { width: 54px; height: 54px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 900; color: #fff; border: 2.5px solid #fff; }
+  #chatTitle { font-size: 25px; font-weight: 900; line-height: 1.15; }
+  #chatSub { font-size: 16.5px; font-weight: 700; color: #9fd8b4; }
+  #chatClose { margin-left: auto; min-width: 54px; min-height: 54px; border-radius: 12px; border: 2.5px solid rgba(255,255,255,.6);
+    background: transparent; color: #fff; font-size: 24px; font-weight: 900; cursor: pointer; flex: none; }
+  #chatMsgs { flex: 1; overflow-y: auto; background: rgba(0,0,0,.28); border: 1.5px solid rgba(255,255,255,.18);
+    border-radius: 12px; padding: 14px; min-height: 180px; }
+  .msg { max-width: 88%; font-size: 19.5px; font-weight: 650; line-height: 1.4; padding: 11px 15px; border-radius: 14px; margin-bottom: 10px; }
+  .msg.staff { background: #f2efe7; color: #20262c; border-bottom-left-radius: 4px; }
+  .msg.me { background: #2f4a67; color: #fff; margin-left: auto; border-bottom-right-radius: 4px; }
+  .msg .who { display: block; font-size: 14px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; opacity: .75; margin-bottom: 3px; }
+  .msg .waiting { display: inline-block; margin-top: 8px; background: #8c2f4a; color: #fff; font-size: 14.5px; font-weight: 900;
+    padding: 5px 10px; border-radius: 8px; letter-spacing: .04em; }
+  .msg.typing { font-style: italic; opacity: .85; }
+  #chatChips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 10px; }
+  .chip { min-height: 50px; padding: 8px 15px; border-radius: 999px; border: 2px solid #e8b34b; background: rgba(232,179,75,.12);
+    color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; }
+  .chip:hover { background: rgba(232,179,75,.32); }
+  #chatForm { display: flex; gap: 9px; }
+  #chatInput { flex: 1; min-width: 0; min-height: 60px; border-radius: 12px; border: 2.5px solid rgba(255,255,255,.55);
+    background: #fff; color: #20262c; font-size: 20px; font-weight: 650; padding: 10px 15px; font-family: inherit; }
+  #chatSend { min-height: 60px; padding: 10px 22px; border-radius: 12px; border: none; background: #2e6b4f; color: #fff;
+    font-size: 20px; font-weight: 900; cursor: pointer; flex: none; }
+  #loading { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; background: #232b32; color: #fff; text-align: center; padding: 24px; }
+  #loading .big { font-size: 34px; font-weight: 900; }
+  #loading .small { font-size: 20px; font-weight: 650; opacity: .92; line-height: 1.45; }
+  #err { position: fixed; z-index: 60; inset: auto 12px 12px 12px; display: none; background: #7a1020; color: #fff;
+    font-size: 18px; font-weight: 700; padding: 16px 20px; border-radius: 12px; }
 
   @media (max-width: 700px) {
-    #topbar { gap: 6px; padding: 7px 9px; }
-    #topbar .label { font-size: 17px; width: 100%; white-space: normal; }
-    #topbar .sub { font-size: 13px; }
-    .dir-btn { min-height: 46px; font-size: 15px; padding: 5px 11px; }
+    #topbar { gap: 5px; padding: 7px 8px; }
+    #topbar .label { font-size: 16.5px; width: 100%; }
+    #topbar .sub { font-size: 12.5px; }
+    .dir-btn { min-height: 40px; font-size: 13.5px; padding: 4px 8px; gap: 6px; }
+    .dir-btn .dot { width: 10px; height: 10px; }
     #help { display: none; }
-    #toast { top: 272px; font-size: 18px; }
-    #joy { width: 110px; height: 110px; left: 13px; bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-    #joyLabel { left: 13px; width: 110px; bottom: calc(66px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-    #pad { right: 11px; gap: 7px; bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-    .pad-btn { width: 60px; min-height: 62px; font-size: 15px; }
-    #btnWalk { min-height: 82px; }
-    #actionBtn {
-      bottom: calc(216px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-      min-height: 64px; font-size: 22px; padding: 9px 20px;
-    }
-    #actionBtn small { font-size: 15px; }
-    #greeting {
-      top: 178px;
-      font-size: 16px; padding: 8px 14px; max-width: 84vw;
-    }
-    #buggyPill { font-size: 18px; min-height: 56px; padding: 8px 18px; max-width: 94vw; }
-    #panel {
-      right: 10px; left: 10px; width: auto; top: auto; transform: none;
-      bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-      max-height: 82dvh; padding: 18px 16px 16px;
-    }
-    #panel h2 { font-size: 29px; }
-    .row .name { font-size: 18px; }
-    .row .price { font-size: 18px; }
+    #toast { top: 350px; font-size: 17.5px; }
+    #greeting { top: 192px; font-size: 15px; padding: 8px 12px; max-width: 80vw; }
+    #joy { width: 108px; height: 108px; left: 12px; bottom: calc(92px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+    #joyLabel { left: 12px; width: 108px; bottom: calc(66px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+    #pad { right: 10px; gap: 7px; bottom: calc(92px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+    .pad-btn { width: 58px; min-height: 60px; font-size: 14.5px; }
+    #btnWalk { min-height: 80px; }
+    #actionBtn { bottom: calc(222px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); min-height: 64px; font-size: 21.5px; padding: 9px 18px; }
+    #actionBtn small { font-size: 14.5px; }
+    #askBtn { right: 10px; bottom: calc(300px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); min-height: 58px; font-size: 18px; padding: 8px 16px; }
+    #buggyPill { font-size: 17.5px; min-height: 54px; padding: 8px 16px; max-width: 95vw; }
+    .sheet { right: 10px; left: 10px; width: auto; top: auto; transform: none;
+      bottom: calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); max-height: 84dvh; padding: 18px 16px 16px; }
+    #chatSheet { height: 84dvh; }
+    .sheet h2 { font-size: 28px; }
+    .row .name, .row .price { font-size: 17.5px; }
+    .msg { font-size: 18px; }
+    #chatTitle { font-size: 22px; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    #help, #toast, #greeting { transition: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { #help, #toast, #greeting { transition: none; } }
 </style>
 </head>
 <body>
 
-<div id="scene" tabindex="0" aria-label="3D mall interior. Use arrow keys or W A S D to move left, right, forward and back. Drag or press Q and E to turn. Walk into stores, grab products into your buggy, then go to the cashier."></div>
+<div id="scene" tabindex="0" aria-label="3D mall interior. Use arrow keys or W A S D to move left, right, forward and back. Drag or press Q and E to turn. Walk inside the stores, grab products into your buggy, ask staff, then check out at each store cashier. Test only, no real payment."></div>
 
 <nav id="topbar" aria-label="Mall directory">
   <div class="label">Maple Grand <span>Mall</span>
-    <div class="sub">You are at: <span id="where">Entrance</span> &nbsp;•&nbsp; Three.js (MIT, open source) • Demo, no real payment</div>
+    <div class="sub">At: <span id="where">Entrance</span> • Three.js (MIT) • TEST — no real payment</div>
   </div>
   <div id="directory" style="display:contents"></div>
 </nav>
 
-<div id="help"><span class="key" id="keyLeft">&#8592;</span><span class="key" id="keyUp">&#8593;</span><span class="key" id="keyDown">&#8595;</span><span class="key" id="keyRight">&#8594;</span> Arrows/WASD move: left, right, forward, back. Drag or Q/E to turn.<span class="sub">Stand by a product, press <b>G</b> or tap <b>GRAB</b> &nbsp;•&nbsp; Then walk to the <b>Cashier</b> at the far end</span></div>
+<div id="help"><span class="key" id="keyLeft">&#8592;</span><span class="key" id="keyUp">&#8593;</span><span class="key" id="keyDown">&#8595;</span><span class="key" id="keyRight">&#8594;</span> Arrows/WASD move: left, right, forward, back. Drag or Q/E to turn.<span class="sub">Walk <b>inside</b> a store &nbsp;•&nbsp; Stand by a product, press <b>G</b> or tap <b>GRAB</b> &nbsp;•&nbsp; <b>ASK STAFF</b> to chat &nbsp;•&nbsp; Pay at that store's <b>cashier</b></span></div>
 <div id="greeting" role="status"></div>
 <button id="actionBtn" aria-live="polite"></button>
+<button id="askBtn" aria-label="Ask store staff a question"></button>
 <button id="buggyPill" aria-label="Open your buggy list">Buggy: 0 items • $0.00 — View list</button>
 
 <div id="joy" aria-label="Joystick: push to walk"><div id="joyKnob"></div></div>
@@ -260,14 +207,32 @@
   <button class="pad-btn" id="btnRight" aria-label="Turn right"><span class="arrow">&#8631;</span>Right</button>
 </div>
 
-<div id="panelWrap">
-  <section id="panel" aria-label="Buggy and checkout panel">
+<div class="wrap" id="panelWrap">
+  <section class="sheet" id="panel" aria-label="Buggy and checkout panel">
     <div class="kicker" id="panelKicker">Your buggy</div>
     <h2 id="panelTitle">Buggy</h2>
     <div id="panelBody"></div>
   </section>
 </div>
 
+<div class="wrap" id="chatWrap">
+  <section class="sheet" id="chatSheet" aria-label="Staff live chat">
+    <div id="chatHead">
+      <div id="chatAvatar">S</div>
+      <div><div id="chatTitle">Staff</div><div id="chatSub">Online — answers instantly</div></div>
+      <button id="chatClose" aria-label="Close staff chat">✕</button>
+    </div>
+    <div id="chatMsgs" aria-live="polite"></div>
+    <div id="chatChips"></div>
+    <form id="chatForm">
+      <input id="chatInput" type="text" autocomplete="off" placeholder="Type your question…" aria-label="Type your question for staff" />
+      <button id="chatSend" type="submit">Send</button>
+    </form>
+  </section>
+</div>
+
+<div id="loading"><div class="big">Building the mall…</div>
+  <div class="small">Fresh Food: 120 items &nbsp;•&nbsp; Future Tech: 120 items<br>Pharmacy + Body Care test stores &nbsp;•&nbsp; TEST — no real payment</div></div>
 <div id="toast" role="status"></div>
 <div id="err"></div>
 
@@ -280,1179 +245,997 @@
   window.addEventListener("error", function (e) { showErr(e.message || "unknown error"); });
   window.addEventListener("unhandledrejection", function (e) { showErr(String(e.reason || "unknown error")); });
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  /* ================= data: original demo stores ================= */
-  function P(name, price, kind, color) { return { name: name, price: price, kind: kind, color: color }; }
-  var STORES = [
-    { name: "Fresh Food", short: "Fresh", side: -1, cz: -7, accent: 0x1e8a4c, dark: 0x145c32, tint: 0xdff2e2,
-      staff: { name: "Sara", shirt: 0x1e8a4c, skin: 0xc68642, hair: 0x2b1a12, pants: 0x33404d },
-      greeting: "Hello! Fresh food here. Grab what you need.",
-      aisles: ["Dairy & Eggs", "Pantry", "Drinks & Coffee"],
-      palette: [0xe63946, 0xf4a261, 0x2a9d8f, 0xe9c46a, 0xffffff, 0x90be6d, 0xf3722c, 0x577590],
-      products: [
-        P("Milk 2L", 4.50, "bottle", 0xd6ecfa), P("Cereal Box", 5.49, "cereal", 0xf4841f),
-        P("Cheese Block", 7.49, "cheese", 0xf6c945), P("Eggs 12 Pack", 4.99, "eggs", 0xf3e5c3),
-        P("Olive Oil", 12.99, "oilbottle", 0x4a7c2f), P("Coffee Bag", 11.99, "coffee", 0x6f4a2f),
-        P("Fresh Bread", 3.25, "loaf", 0xd9a05b), P("Apples Crate", 5.99, "fruit", 0xd7263d)
-      ] },
-    { name: "Kids Toys", short: "Kids", side: -1, cz: 7, accent: 0xe86a10, dark: 0xa34a08, tint: 0xfff0d6,
-      staff: { name: "Adam", shirt: 0xe86a10, skin: 0x8d5524, hair: 0x14100c, pants: 0x2e4057 },
-      greeting: "Hi! Toys for the kids. Take a look around.",
-      aisles: ["Games & Puzzles", "Cars & Blocks", "Dolls & Kites"],
-      palette: [0xef476f, 0xffd166, 0x06d6a0, 0x118ab2, 0x9b5de5, 0xf15bb5, 0x00bbf9, 0xfee440],
-      products: [
-        P("Big Puzzle", 19.99, "puzzle", 0x118ab2), P("Toy Car", 14.99, "car", 0xd7263d),
-        P("Building Blocks", 34.99, "blocks", 0xf4a261), P("Play Ball", 12.99, "ball", 0xef476f),
-        P("Rainbow Kite", 22.99, "kite", 0x9b5de5), P("Doll", 27.99, "doll", 0xf15bb5),
-        P("Wooden Train", 29.99, "train", 0x2a9d8f), P("Teddy Bear", 24.99, "teddy", 0xb07d4f)
-      ] },
-    { name: "Future Tech", short: "Tech", side: 1, cz: -7, accent: 0x2456c8, dark: 0x173a8a, tint: 0xe2e8ff,
-      staff: { name: "Omar", shirt: 0x2456c8, skin: 0xa0663a, hair: 0x1c1410, pants: 0x22262e },
-      greeting: "Welcome! Phones, laptops and more. Try the display table.",
-      aisles: ["Phones", "Audio", "Accessories"],
-      palette: [0x22262e, 0x3a4356, 0x2456c8, 0x8ecbe9, 0xffffff, 0x5b3df0, 0x2ec4a6, 0x39424e],
-      products: [
-        P("Smart Phone", 699.00, "phone", 0x22262e), P("Wireless Earbuds", 59.00, "earbuds", 0xffffff),
-        P("Smart Watch", 129.00, "watch", 0x39424e), P("Speaker", 79.00, "speaker", 0x2456c8),
-        P("Tablet", 349.00, "tablet", 0x3a4356), P("Fast Charger", 24.00, "charger", 0xffffff),
-        P("Laptop", 899.00, "laptop", 0x9aa5b1), P("Headphones", 149.00, "headphones", 0x22262e)
-      ] },
-    { name: "Fashion", short: "Fashion", side: 1, cz: 7, accent: 0xc2185b, dark: 0x87103f, tint: 0xfde3ee,
-      staff: { name: "Lena", shirt: 0xc2185b, skin: 0xf1c27d, hair: 0x6b3a1e, pants: 0x2b2b3a },
-      greeting: "Hello! New clothes this week. The dress is on the table.",
-      aisles: ["Tops", "Jeans & Shoes", "Hats & Bags"],
-      palette: [0xef476f, 0xffd6e0, 0x4361ee, 0x22262e, 0xffffff, 0x9b5de5, 0xf4a261, 0x2a9d8f],
-      products: [
-        P("T-Shirt", 24.99, "tshirt", 0x4361ee), P("Jeans", 49.99, "jeans", 0x2b4c9b),
-        P("Running Shoes", 89.99, "shoes", 0xef476f), P("Sun Hat", 19.99, "hat", 0xe9c46a),
-        P("Warm Scarf", 16.99, "scarf", 0x9b5de5), P("Handbag", 64.99, "handbag", 0x8a4b2a),
-        P("Summer Dress", 79.99, "dress", 0xef476f), P("Winter Jacket", 119.99, "jacket", 0x2456c8)
-      ] }
-  ];
   var EYE = 1.65, TAX = 0.13;
   function money(v) { return "$" + v.toFixed(2); }
-  var seed = 1234567;
+  function hex(n) { return "#" + new THREE.Color(n).getHexString(); }
+  var seed = 987654321;
   function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
   function pick(arr) { return arr[Math.floor(rnd() * arr.length)]; }
 
-  /* ================= renderer / scene ================= */
+  /* ================= catalogs: 2 full stores (120 each) + 2 test stores (36 each) ================= */
+  function cat(name, base, step, shapes, colors, items) {
+    return { name: name, base: base, step: step, shapes: shapes, colors: colors, items: items.split("|") };
+  }
+  var FRESH_CATS = [
+    cat("Dairy & Eggs", 3.49, 1.1, ["carton","bottle","box"], [0xe8e2d4,0xcfe0ea,0xe6d7a8,0xd9e6d2],
+      "Whole Milk 2L|2% Milk 2L|Skim Milk 1L|Chocolate Milk|Greek Yogurt|Vanilla Yogurt|Cheddar Cheese|Mozzarella|Butter Salted|Butter Unsalted|Eggs 12 Pack|Eggs 18 Pack|Cream 10%|Sour Cream|Cottage Cheese"),
+    cat("Bakery", 2.99, 0.9, ["bag","box"], [0xd8bd93,0xc9a876,0xe6dcc4,0xb98a5e],
+      "White Bread|Whole Wheat Bread|Multigrain Loaf|Sourdough Loaf|Bagels 6 Pack|Croissants 4 Pack|Blueberry Muffins|Banana Bread|Pita Bread|Tortillas 10 Pack|Burger Buns|Hot Dog Buns|Cinnamon Rolls|Garlic Bread|Dinner Rolls"),
+    cat("Pantry", 2.49, 1.6, ["box","jar","can","bottle"], [0xc8b28a,0xa8b89a,0xc49a7a,0x9ab0bc],
+      "Pasta Spaghetti|Pasta Penne|Basmati Rice|Jasmine Rice|Rolled Oats|Flour 2kg|Sugar 2kg|Olive Oil|Vegetable Oil|Tomato Sauce|Peanut Butter|Strawberry Jam|Honey 500g|Canned Tomatoes|Chicken Soup"),
+    cat("Drinks", 2.99, 1.4, ["bottle","carton","can"], [0xd9a05b,0xa8c4a0,0x9ab8cc,0xc4a4a4],
+      "Orange Juice|Apple Juice|Lemonade|Cola 2L|Ginger Ale|Sparkling Water|Spring Water 12|Iced Tea|Coffee Beans|Ground Coffee|Black Tea 40|Green Tea 40|Hot Chocolate|Almond Milk|Oat Milk"),
+    cat("Snacks", 2.79, 0.85, ["bag","box"], [0xc49a6a,0xa89ac0,0x9ab89a,0xc0a8a0],
+      "Potato Chips|Tortilla Chips|Salted Peanuts|Mixed Nuts|Trail Mix|Granola Bars|Chocolate Bar|Cookies 12 Pack|Crackers|Popcorn|Pretzels|Dried Mango|Raisins|Rice Cakes|Protein Bars"),
+    cat("Produce", 2.49, 1.0, ["crate","bag","box"], [0xa8c48a,0xd9b46a,0xc48a7a,0x8ab89a],
+      "Gala Apples|Bananas Bunch|Oranges Bag|Lemons 4 Pack|Avocados 4 Pack|Tomatoes Vine|Cucumbers|Bell Peppers|Baby Carrots|Russet Potatoes|Yellow Onions|Garlic Bulbs|Romaine Lettuce|Broccoli Crown|Strawberries"),
+    cat("Frozen", 4.49, 1.8, ["box","bag","tub"], [0xb8cce0,0xd4e2ee,0xa8c0d4,0xe2d8c8],
+      "Vanilla Ice Cream|Chocolate Ice Cream|Frozen Peas|Mixed Vegetables|French Fries|Chicken Nuggets|Beef Burgers|Veggie Burgers|Frozen Pizza|Garlic Shrimp|Salmon Fillets|Blueberries Frozen|Mango Frozen|Waffles 8 Pack|Spring Rolls"),
+    cat("Home & Care", 3.99, 1.7, ["bottle","box"], [0xb8c4cc,0xd4dcd4,0xc4b8cc,0xaebfc9],
+      "Dish Soap|Laundry Detergent|Paper Towels|Toilet Paper|Hand Soap|Shampoo|Toothpaste|Body Wash|Cleaning Spray|Garbage Bags|Aluminum Foil|Food Wrap|Batteries AA|Light Bulbs|Hand Sanitizer")
+  ];
+  var TECH_CATS = [
+    cat("Phones", 19.99, 95, ["slab","box"], [0x3a4149,0x5a6b7a,0x8a9aa8,0x2e3a46],
+      "Smartphone 128GB|Smartphone 256GB|Smartphone Pro|Budget Phone|Phone Case Clear|Phone Case Leather|Screen Protector|USB-C Cable|Fast Charger 25W|Wireless Charger|Power Bank 10000|Power Bank 20000|SIM Starter Kit|Phone Stand|Car Phone Mount"),
+    cat("Laptops & PCs", 24.99, 130, ["slab","box"], [0x4a525c,0x6b7885,0x39424e,0x9aa5b1],
+      "Laptop 14 inch|Laptop 15 inch|Gaming Laptop|Chromebook|Desktop PC|Mini PC|Monitor 24 inch|Monitor 27 inch|Wireless Mouse|Mechanical Keyboard|USB Hub|External SSD 1TB|Hard Drive 2TB|Laptop Sleeve|Webcam HD"),
+    cat("Audio", 14.99, 28, ["box","cyl"], [0x2e343c,0x5a6b7a,0xd8d4cc,0x44546a],
+      "Wireless Earbuds|Noise-Cancel Earbuds|Over-Ear Headphones|Bluetooth Speaker|Soundbar|Wired Earbuds|Studio Headphones|Portable Speaker|Microphone USB|Audio Cable|Headphone Case|Ear Tips Pack|Party Speaker|Record Player|Vinyl Record"),
+    cat("TV & Streaming", 12.99, 85, ["slab","box"], [0x23282e,0x3d4a5a,0x6b7c8c,0x2e3a46],
+      "TV 43 inch|TV 55 inch|TV 65 inch|Streaming Stick|HDMI Cable|TV Wall Mount|Antenna Indoor|Remote Control|Projector Mini|Projector Screen|Media Player|Cable Organizer|Surge Protector|Smart Plug|LED Light Strip"),
+    cat("Wearables", 16.99, 32, ["box","slab"], [0x39424e,0x7a8a99,0xc4b8a8,0x2e4a5a],
+      "Smart Watch|Fitness Tracker|Watch Band Sport|Watch Band Leather|Smart Ring|Heart Monitor|Sleep Tracker|Kids Smart Watch|Watch Charger|Screen Guard Watch|GPS Watch|Bluetooth Glasses|Activity Band|Watch Case|Charging Dock"),
+    cat("Gaming", 19.99, 55, ["box","slab"], [0x2c3038,0x4a5a6e,0x6e5a7a,0x3a6b5a],
+      "Game Console|Game Controller|Gaming Headset|Racing Wheel|VR Headset|Gaming Chair Pad|Controller Charger|Game Storage Case|Gaming Mouse|Gaming Keyboard|Capture Card|Console Stand|Memory Card 512|Arcade Stick|Gaming Backpack"),
+    cat("Cameras", 14.99, 90, ["box","cyl"], [0x2e343c,0x5c6b78,0x8a7a68,0x44546a],
+      "Mirrorless Camera|Action Camera|Instant Camera|Camera Lens 50mm|Tripod Stand|Camera Bag|Memory Card 128|Drone Mini|Ring Light|Photo Printer|Camera Battery|Lens Cleaning Kit|Gimbal Stabilizer|Webcam 4K|Security Camera"),
+    cat("Smart Home", 17.99, 30, ["box","cyl"], [0xd8d4cc,0x8a9aa8,0x4a5a6e,0xb8c4bc],
+      "Smart Speaker|Smart Display|Video Doorbell|Smart Thermostat|Smart Bulb 2 Pack|Robot Vacuum|Air Purifier|Smart Lock|Water Leak Sensor|Smart Camera Indoor|Wi-Fi Router|Mesh Wi-Fi 2 Pack|Smart Switch|Garage Controller|Weather Station")
+  ];
+  var PHARM_CATS = [
+    cat("Medicine & First Aid", 5.49, 2.2, ["box","bottle"], [0xdfe8e4,0xbcd2c8,0xe8e2d4,0xc8d8e2],
+      "Pain Relief 50|Cold Medicine|Allergy Tablets|Bandages 100|Antiseptic Cream|Thermometer|Cough Syrup|Vitamin D3|First Aid Kit"),
+    cat("Vitamins", 8.99, 3.4, ["jar","bottle"], [0xe6d7a8,0xc8d8b8,0xdcc8a8,0xb8ccdc],
+      "Multivitamins|Vitamin C 500|Omega-3 Fish Oil|Magnesium|Probiotics|Iron Tablets|Calcium + D|B12 Tablets|Collagen Powder"),
+    cat("Personal Care", 4.99, 2.6, ["bottle","box"], [0xd8e2ea,0xc4d4cc,0xe2d8cc,0xbcccdc],
+      "Hand Cream|Lip Balm|Sun Screen SPF50|Sunscreen Kids|Deodorant|Shaving Cream|Razor 4 Pack|Cotton Pads|Hair Brush"),
+    cat("Baby & Home", 6.49, 3.1, ["box","bag"], [0xe8dfd2,0xd2e0dc,0xe2d4dc,0xcdd9e4],
+      "Baby Diapers|Baby Wipes|Baby Shampoo|Baby Lotion|Tissues 6 Pack|Hand Sanitizer|Disinfectant Wipes|Hot Water Bottle|Reading Glasses")
+  ];
+  var BODY_CATS = [
+    cat("Skin Care", 9.99, 4.5, ["jar","bottle","box"], [0xe4d8c8,0xd8c8b8,0xcbd8cc,0xe8e0d4],
+      "Face Moisturizer|Gentle Cleanser|Vitamin C Serum|Night Cream|Eye Cream|Face Mask|Toner Rose|Body Lotion|Hand Cream Shea"),
+    cat("Bath & Shower", 7.49, 3.2, ["bottle","box"], [0xc8d8d2,0xdcd2c2,0xbcccd8,0xe0d4c4],
+      "Shower Gel|Bath Salts|Bubble Bath|Body Scrub|Bath Bombs 4|Soap Bar Shea|Bath Oil|Loofah Sponge|Foot Cream"),
+    cat("Hair Care", 8.49, 3.6, ["bottle","jar"], [0xd4c4ae,0xbcc8bc,0xe2d8c8,0xc4b4a4],
+      "Shampoo Argan|Conditioner|Hair Mask|Hair Oil|Dry Shampoo|Leave-In Cream|Hair Brush Wood|Scalp Scrub|Curl Cream"),
+    cat("Fragrance & Gifts", 12.99, 6.5, ["box","bottle"], [0xe0d0bc,0xcfc0ae,0xd8dcd0,0xc8b8a8],
+      "Eau de Toilette|Body Mist|Perfume Roller|Scented Candle|Gift Set Bath|Gift Set Skin|Room Spray|Massage Oil|Lip Butter Trio")
+  ];
+
+  var STORES = [
+    { key: "fresh", name: "Fresh Food", short: "Fresh", side: -1, cz: -6, width: 15, back: 19.5,
+      gondolas: [-5.2, -1.75, 1.75, 5.2], posDepths: [9.1, 10.8, 12.5, 14.2, 15.9], cats: FRESH_CATS,
+      accent: 0x2e6b4f, dark: 0x1f4d38, tagline: "Groceries, bakery & fresh food", floor: "grocery",
+      cashier: { name: "Maya", skin: 0xa9744f, hair: 0x241611, shirt: 0x33413a, longHair: true },
+      staff: { name: "Sara", skin: 0xc68642, hair: 0x2b1a12, shirt: 0x2e6b4f, longHair: true },
+      greeting: "Hello! I work here in Fresh Food. Tap ASK STAFF if you need anything." },
+    { key: "tech", name: "Future Tech", short: "Tech", side: 1, cz: -6, width: 15, back: 19.5,
+      gondolas: [-5.2, -1.75, 1.75, 5.2], posDepths: [9.1, 10.8, 12.5, 14.2, 15.9], cats: TECH_CATS,
+      accent: 0x2f4a67, dark: 0x22364d, tagline: "Phones, laptops, audio & gaming", floor: "tech",
+      cashier: { name: "Daniel", skin: 0x8d5524, hair: 0x14100c, shirt: 0x2c3846 },
+      staff: { name: "Priya", skin: 0x9c6642, hair: 0x1c1410, shirt: 0x2f4a67, longHair: true },
+      greeting: "Welcome to Future Tech! Tap ASK STAFF and I will help you find things." },
+    { key: "pharmacy", name: "Pharmacy", short: "Pharmacy", side: -1, cz: 8.5, width: 11, back: 15.5,
+      gondolas: [-1.95, 1.95], posDepths: [9.4, 11.1, 12.8], cats: PHARM_CATS,
+      accent: 0x2a7a7a, dark: 0x1d5959, tagline: "Medicine, vitamins & care — test store", floor: "pharmacy",
+      cashier: { name: "Lena", skin: 0xe8b98d, hair: 0x6b3a1e, shirt: 0x2a5a5a, longHair: true },
+      staff: { name: "Adam", skin: 0x8d5524, hair: 0x14100c, shirt: 0x2a7a7a },
+      greeting: "Hi, this is the Pharmacy test store. Tap ASK STAFF if you need help." },
+    { key: "bodycare", name: "Body Care", short: "Body Care", side: 1, cz: 8.5, width: 11, back: 15.5,
+      gondolas: [-1.95, 1.95], posDepths: [9.4, 11.1, 12.8], cats: BODY_CATS,
+      accent: 0x7a5a44, dark: 0x5a4232, tagline: "Skin, bath & hair care — test store", floor: "bodycare",
+      cashier: { name: "Nora", skin: 0xd9a06b, hair: 0x3a2417, shirt: 0x5a4a3a, longHair: true },
+      staff: { name: "Omar", skin: 0xa0663a, hair: 0x1c1410, shirt: 0x7a5a44 },
+      greeting: "Hello from Body Care, our test store. Tap ASK STAFF for help." }
+  ];
+  STORES.forEach(function (s) {
+    s.products = []; s.chat = []; s.chatStarted = false;
+    var PRICE_RULES = [
+      [/smartphone pro/, 1099], [/smartphone 256/, 899], [/smartphone 128/, 749], [/budget phone/, 249],
+      [/gaming laptop/, 1499], [/laptop 15/, 999], [/laptop 14/, 849], [/chromebook/, 399],
+      [/desktop pc/, 899], [/mini pc/, 499], [/monitor 27/, 349], [/monitor 24/, 229],
+      [/tv 65/, 899], [/tv 55/, 649], [/tv 43/, 449], [/game console/, 549], [/vr headset/, 499],
+      [/mirrorless/, 899], [/drone/, 399], [/robot vacuum/, 399], [/racing wheel/, 299],
+      [/projector mini/, 299], [/action camera/, 329], [/security camera/, 149], [/instant camera/, 99],
+      [/camera lens/, 249], [/smart watch/, 329], [/gps watch/, 299], [/noise-cancel/, 199],
+      [/over-ear|studio headphones/, 179], [/soundbar/, 249], [/party speaker/, 149], [/record player/, 199],
+      [/external ssd/, 129], [/hard drive/, 89], [/mechanical keyboard|gaming keyboard/, 119],
+      [/sparkling water/, 6.99], [/spring water/, 5.99], [/cola 2l/, 2.49], [/olive oil/, 12.99],
+      [/salmon/, 14.99], [/garlic shrimp/, 11.99], [/coffee beans/, 13.99], [/ground coffee/, 11.49]
+    ];
+    s.cats.forEach(function (c, ci) {
+      c.items.forEach(function (name, i) {
+        var price = Math.round((c.base + ((i * 7 + ci * 3) % 9) * c.step) * 100) / 100;
+        if (price > 60) price = Math.round(price) - 0.01;
+        else price = Math.floor(price) + (i % 2 ? 0.49 : 0.99);
+        var CAPS = { "Phones": 79, "Laptops & PCs": 249, "Audio": 249, "TV & Streaming": 199,
+          "Wearables": 199, "Gaming": 299, "Cameras": 399, "Smart Home": 299 };
+        if (CAPS[c.name] && price > CAPS[c.name]) price = CAPS[c.name] - ((i * 13) % 40) - 0.01;
+        for (var r = 0; r < PRICE_RULES.length; r++) {
+          if (PRICE_RULES[r][0].test(name.toLowerCase())) {
+            price = PRICE_RULES[r][1] > 60 ? PRICE_RULES[r][1] - 0.01 : PRICE_RULES[r][1];
+            break;
+          }
+        }
+        s.products.push({ name: name, price: price, category: c.name, catIdx: ci, itemIdx: i,
+          shape: c.shapes[i % c.shapes.length], color: c.colors[i % c.colors.length], store: s.name, storeKey: s.key });
+      });
+    });
+  });
+
+  /* ================= renderer / scene / light ================= */
   var container = document.getElementById("scene");
-  var renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth > 1100 ? 1 : 1.2) * 0.8);
+  var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1) * 0.8);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   container.appendChild(renderer.domElement);
 
   var scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x9fd3ee);
-  scene.fog = new THREE.Fog(0xdfeef5, 55, 130);
+  scene.background = new THREE.Color(0xcfd8dc);
+  scene.fog = new THREE.Fog(0xd8dee2, 60, 140);
   function fovForAspect(a) { return a < 0.8 ? 80 : a < 1.3 ? 72 : 66; }
   var camera = new THREE.PerspectiveCamera(fovForAspect(window.innerWidth / window.innerHeight),
-    window.innerWidth / window.innerHeight, 0.05, 220);
+    window.innerWidth / window.innerHeight, 0.05, 240);
   camera.rotation.order = "YXZ";
   scene.add(camera);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xcbb89a, 1.2));
+  scene.add(new THREE.HemisphereLight(0xfff6e8, 0x8a7f70, 1.1));
   scene.add(new THREE.AmbientLight(0xffffff, 0.5));
-  var sun = new THREE.DirectionalLight(0xfff4e0, 1.7);
-  sun.position.set(16, 28, 8);
+  var sun = new THREE.DirectionalLight(0xfff1dc, 1.55);
+  sun.position.set(18, 30, 10);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.left = -26; sun.shadow.camera.right = 26;
-  sun.shadow.camera.top = 30; sun.shadow.camera.bottom = -30;
-  sun.shadow.camera.near = 4; sun.shadow.camera.far = 80;
-  sun.shadow.bias = -0.0007;
+  sun.shadow.camera.top = 28; sun.shadow.camera.bottom = -28;
+  sun.shadow.camera.near = 4; sun.shadow.camera.far = 90;
+  sun.shadow.bias = -0.0006;
   scene.add(sun); scene.add(sun.target);
 
-  /* ================= helpers ================= */
-  var colliders = [];
-  function addCollider(cx, cz, w, d) {
-    colliders.push({ minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2 });
-  }
-  var matCache = {};
-  function mat(color, rough, metal) {
-    var key = color + "|" + (rough == null ? 0.8 : rough) + "|" + (metal || 0);
-    if (!matCache[key]) matCache[key] = new THREE.MeshStandardMaterial({
-      color: color, roughness: rough == null ? 0.8 : rough, metalness: metal || 0 });
-    return matCache[key];
-  }
-  var geoCache = {};
-  function cachedGeo(key, make) {
-    if (!geoCache[key]) geoCache[key] = make();
-    return geoCache[key];
-  }
-  function box(w, h, d, material, x, y, z, parent) {
-    var m = new THREE.Mesh(cachedGeo("b" + w + "," + h + "," + d, function () {
-      return new THREE.BoxGeometry(w, h, d);
-    }), material);
-    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
-    (parent || scene).add(m); return m;
-  }
-  function solidBox(w, h, d, material, x, y, z, parent) {
-    var m = box(w, h, d, material, x, y, z, parent);
-    addCollider(x, z, w, d); return m;
-  }
-  function cyl(rt, rb, h, seg, material, x, y, z, parent) {
-    var m = new THREE.Mesh(cachedGeo("c" + rt + "," + rb + "," + h + "," + seg, function () {
-      return new THREE.CylinderGeometry(rt, rb, h, seg);
-    }), material);
-    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
-    (parent || scene).add(m); return m;
-  }
-  function sphere(r, material, x, y, z, parent) {
-    var m = new THREE.Mesh(cachedGeo("s" + r, function () {
-      return new THREE.SphereGeometry(r, 18, 14);
-    }), material);
-    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
-    (parent || scene).add(m); return m;
-  }
-  function plane(w, h, material, x, y, z, ry, parent) {
-    var m = new THREE.Mesh(cachedGeo("p" + w + "," + h, function () {
-      return new THREE.PlaneGeometry(w, h);
-    }), material);
-    m.position.set(x, y, z); m.rotation.y = ry || 0; m.receiveShadow = true;
-    (parent || scene).add(m); return m;
-  }
-  function canvasTex(w, h, draw) {
+  /* ================= procedural realistic textures (original, no brands/photos) ================= */
+  function canvasTex(w, h, draw, rx, ry) {
     var c = document.createElement("canvas"); c.width = w; c.height = h;
     draw(c.getContext("2d"), w, h);
     var t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || rx); }
     return t;
   }
+  function speckle(g, w, h, n, colors, aMax, sMax) {
+    for (var i = 0; i < n; i++) {
+      g.globalAlpha = 0.05 + rnd() * aMax;
+      g.fillStyle = colors[Math.floor(rnd() * colors.length)];
+      var s = 1 + rnd() * (sMax || 2.5);
+      g.fillRect(rnd() * w, rnd() * h, s, s);
+    }
+    g.globalAlpha = 1;
+  }
+  function tileFloorTex(base, alt, grout, rx, ry) {
+    return canvasTex(512, 512, function (g, w, h) {
+      var s = w / 2;
+      [[0,0,base],[s,0,alt],[0,s,alt],[s,s,base]].forEach(function (q) {
+        g.fillStyle = q[2]; g.fillRect(q[0], q[1], s, s);
+        var grad = g.createLinearGradient(q[0], q[1], q[0] + s, q[1] + s);
+        grad.addColorStop(0, "rgba(255,255,255,.14)"); grad.addColorStop(0.5, "rgba(255,255,255,0)");
+        grad.addColorStop(1, "rgba(0,0,0,.10)");
+        g.fillStyle = grad; g.fillRect(q[0], q[1], s, s);
+      });
+      speckle(g, w, h, 2600, ["#ffffff", "#6b6257", "#9a9184"], 0.16, 2);
+      g.strokeStyle = grout; g.lineWidth = 7;
+      g.strokeRect(0, 0, s, s); g.strokeRect(s, 0, s, s); g.strokeRect(0, s, s, s); g.strokeRect(s, s, s, s);
+    }, rx, ry);
+  }
+  function concreteTex(rx, ry) {
+    return canvasTex(512, 512, function (g, w, h) {
+      g.fillStyle = "#8f939a"; g.fillRect(0, 0, w, h);
+      for (var i = 0; i < 26; i++) {
+        g.globalAlpha = 0.05 + rnd() * 0.08;
+        g.fillStyle = rnd() < 0.5 ? "#ffffff" : "#4a5058";
+        g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 40 + rnd() * 130, 24 + rnd() * 70, rnd() * 3, 0, 7); g.fill();
+      }
+      g.globalAlpha = 1;
+      speckle(g, w, h, 3200, ["#ffffff", "#3d434b", "#c9ced4"], 0.18, 2);
+      g.strokeStyle = "rgba(52,58,66,.75)"; g.lineWidth = 5;
+      g.strokeRect(0, 0, w / 2, h / 2); g.strokeRect(w / 2, 0, w / 2, h / 2);
+      g.strokeRect(0, h / 2, w / 2, h / 2); g.strokeRect(w / 2, h / 2, w / 2, h / 2);
+    }, rx, ry);
+  }
+  function woodFloorTex(rx, ry) {
+    return canvasTex(512, 512, function (g, w, h) {
+      var tones = ["#a67c52", "#99704a", "#b0865c", "#8f6844", "#a87f57", "#96714c"];
+      for (var i = 0; i < 6; i++) {
+        g.fillStyle = tones[i]; g.fillRect(0, i * 86, w, 86);
+        g.strokeStyle = "rgba(70,45,25,.35)"; g.lineWidth = 2;
+        for (var k = 0; k < 7; k++) {
+          g.beginPath(); g.moveTo(0, i * 86 + 10 + k * 12);
+          g.bezierCurveTo(140, i * 86 + 6 + k * 12, 340, i * 86 + 15 + k * 12, w, i * 86 + 10 + k * 12); g.stroke();
+        }
+        g.strokeStyle = "rgba(60,38,20,.8)"; g.lineWidth = 4;
+        g.strokeRect(-4, i * 86, w + 8, 86);
+        g.beginPath(); g.moveTo(((i * 197) % 420) + 40, i * 86); g.lineTo(((i * 197) % 420) + 40, i * 86 + 86); g.stroke();
+      }
+      speckle(g, w, h, 700, ["#5a3d22", "#e8cfae"], 0.1, 2);
+    }, rx, ry);
+  }
+  function ceilingTex(rx, ry) {
+    return canvasTex(512, 512, function (g, w, h) {
+      g.fillStyle = "#e9e7e1"; g.fillRect(0, 0, w, h);
+      speckle(g, w, h, 4200, ["#b9b5aa", "#ffffff"], 0.22, 1.6);
+      g.strokeStyle = "#9d9a92"; g.lineWidth = 9;
+      g.strokeRect(0, 0, w / 2, h / 2); g.strokeRect(w / 2, 0, w / 2, h / 2);
+      g.strokeRect(0, h / 2, w / 2, h / 2); g.strokeRect(w / 2, h / 2, w / 2, h / 2);
+    }, rx, ry);
+  }
+  function wallTex(rx, ry) {
+    return canvasTex(512, 512, function (g, w, h) {
+      g.fillStyle = "#ddd6c9"; g.fillRect(0, 0, w, h);
+      speckle(g, w, h, 1800, ["#ffffff", "#a89d8c"], 0.1, 2);
+      g.strokeStyle = "rgba(120,110,95,.55)"; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke();
+      g.beginPath(); g.moveTo(0, h * 0.72); g.lineTo(w, h * 0.72); g.stroke();
+    }, rx, ry);
+  }
+  function pegboardTex(rx, ry) {
+    return canvasTex(256, 256, function (g, w, h) {
+      g.fillStyle = "#c9ced2"; g.fillRect(0, 0, w, h);
+      var grad = g.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "rgba(255,255,255,.18)"); grad.addColorStop(1, "rgba(0,0,0,.14)");
+      g.fillStyle = grad; g.fillRect(0, 0, w, h);
+      g.fillStyle = "rgba(70,78,86,.75)";
+      for (var x = 16; x < w; x += 32) for (var y = 16; y < h; y += 32) {
+        g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill();
+      }
+    }, rx, ry);
+  }
+  function laminateTex(rx, ry) {
+    return canvasTex(512, 256, function (g, w, h) {
+      g.fillStyle = "#7d5f43"; g.fillRect(0, 0, w, h);
+      for (var i = 0; i < 4; i++) {
+        g.fillStyle = ["#86684a", "#75573c", "#8d7050", "#7a5c40"][i];
+        g.fillRect(0, i * 64, w, 64);
+        g.strokeStyle = "rgba(45,30,18,.4)"; g.lineWidth = 2;
+        for (var k = 0; k < 5; k++) {
+          g.beginPath(); g.moveTo(0, i * 64 + 9 + k * 13);
+          g.bezierCurveTo(150, i * 64 + 5 + k * 13, 340, i * 64 + 14 + k * 13, w, i * 64 + 9 + k * 13); g.stroke();
+        }
+      }
+      speckle(g, w, h, 500, ["#3d2a18", "#d9bd96"], 0.12, 2);
+    }, rx, ry);
+  }
+  var packageTex = canvasTex(256, 256, function (g, w, h) {
+    g.fillStyle = "#f2efe9"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "rgba(0,0,0,.16)"; g.fillRect(0, 0, w, 34);
+    g.fillStyle = "#ffffff"; g.fillRect(26, 58, w - 52, 108);
+    g.strokeStyle = "rgba(40,48,56,.55)"; g.lineWidth = 4; g.strokeRect(26, 58, w - 52, 108);
+    g.fillStyle = "rgba(40,48,56,.82)";
+    g.fillRect(44, 80, w - 88, 15); g.fillRect(44, 108, w - 118, 12); g.fillRect(44, 132, w - 140, 12);
+    g.fillStyle = "rgba(0,0,0,.55)";
+    for (var x = 150; x < 218; x += 6) g.fillRect(x, 190, (x % 18 === 0 ? 4 : 2), 42);
+    g.fillStyle = "rgba(0,0,0,.14)"; g.fillRect(0, h - 24, w, 24);
+    speckle(g, w, h, 260, ["#ffffff", "#8a8478"], 0.1, 1.8);
+  });
   function fitFont(g, text, maxW, startPx, weight) {
     var px = startPx;
     g.font = weight + " " + px + "px 'Avenir Next','Segoe UI',system-ui,sans-serif";
-    while (g.measureText(text).width > maxW && px > 18) {
-      px -= 6;
+    while (g.measureText(text).width > maxW && px > 16) {
+      px -= 5;
       g.font = weight + " " + px + "px 'Avenir Next','Segoe UI',system-ui,sans-serif";
     }
     return px;
   }
   var texCache = {};
   function signTex(text, bg, fg, sub) {
-    var key = "sign|" + text + "|" + bg + "|" + fg + "|" + (sub || "");
+    var key = "s|" + text + "|" + bg + "|" + (sub || "");
     if (texCache[key]) return texCache[key];
-    var tex = canvasTex(768, sub ? 225 : 168, function (g, w, h) {
+    var tex = canvasTex(1024, sub ? 270 : 200, function (g, w, h) {
       g.fillStyle = bg; g.fillRect(0, 0, w, h);
-      g.strokeStyle = fg; g.lineWidth = 10; g.strokeRect(12, 12, w - 24, h - 24);
-      g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
-      fitFont(g, text, w - 90, sub ? 118 : 128, "900");
-      g.fillText(text, w / 2, sub ? h / 2 - 52 : h / 2 + 4);
-      if (sub) { fitFont(g, sub, w - 120, 58, "700"); g.fillText(sub, w / 2, h / 2 + 66); }
-    });
-    texCache[key] = tex;
-    return tex;
-  }
-  function posterTex(title, sub, bg, fg) {
-    var key = "poster|" + title + "|" + sub + "|" + bg;
-    if (texCache[key]) return texCache[key];
-    var tex = canvasTex(512, 640, function (g, w, h) {
       var grad = g.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, bg); grad.addColorStop(1, "#14304d");
+      grad.addColorStop(0, "rgba(255,255,255,.13)"); grad.addColorStop(1, "rgba(0,0,0,.16)");
       g.fillStyle = grad; g.fillRect(0, 0, w, h);
-      g.strokeStyle = fg; g.lineWidth = 12; g.strokeRect(18, 18, w - 36, h - 36);
-      g.fillStyle = fg; g.textAlign = "center";
-      var words = title.split(" ");
-      var lines = [], cur = "";
+      g.fillStyle = fg; g.fillRect(0, h - 12, w, 12);
+      g.textAlign = "center"; g.textBaseline = "middle";
+      fitFont(g, text, w - 90, sub ? 128 : 140, "800");
+      g.fillText(text, w / 2, sub ? h / 2 - 52 : h / 2 - 4);
+      if (sub) { g.globalAlpha = 0.92; fitFont(g, sub, w - 130, 60, "600"); g.fillText(sub, w / 2, h / 2 + 70); g.globalAlpha = 1; }
+    });
+    texCache[key] = tex; return tex;
+  }
+  function posterTex(title, sub, bg) {
+    var key = "p|" + title + "|" + bg;
+    if (texCache[key]) return texCache[key];
+    var tex = canvasTex(512, 700, function (g, w, h) {
+      var grad = g.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, bg); grad.addColorStop(1, "#232b32");
+      g.fillStyle = grad; g.fillRect(0, 0, w, h);
+      g.globalAlpha = 0.16; g.fillStyle = "#ffffff";
+      g.beginPath(); g.arc(w * 0.82, h * 0.2, 150, 0, 7); g.fill();
+      g.beginPath(); g.arc(w * 0.1, h * 0.86, 120, 0, 7); g.fill();
+      g.globalAlpha = 1; g.fillStyle = "#ffffff"; g.textAlign = "center";
+      var words = title.split(" "), lines = [], cur = "";
       words.forEach(function (word) {
         if ((cur + " " + word).trim().length > 11 && cur) { lines.push(cur); cur = word; }
         else cur = (cur + " " + word).trim();
       });
       if (cur) lines.push(cur);
-      lines.forEach(function (line, i) {
-        fitFont(g, line, w - 110, 118, "900");
-        g.fillText(line, w / 2, 210 + i * 135);
-      });
-      fitFont(g, sub, w - 110, 56, "700");
-      g.fillText(sub, w / 2, h - 130);
+      lines.forEach(function (line, i) { fitFont(g, line, w - 90, 104, "800"); g.fillText(line, w / 2, 240 + i * 122); });
+      fitFont(g, sub, w - 90, 52, "600"); g.fillText(sub, w / 2, h - 120);
+      g.fillRect(70, h - 82, w - 140, 6);
     });
-    texCache[key] = tex;
-    return tex;
+    texCache[key] = tex; return tex;
   }
-  function tileTex(c1, c2, rx, ry) {
-    var t = canvasTex(256, 256, function (g, w, h) {
-      var s = w / 2;
-      g.fillStyle = c1; g.fillRect(0, 0, s, s); g.fillRect(s, s, s, s);
-      g.fillStyle = c2; g.fillRect(s, 0, s, s); g.fillRect(0, s, s, s);
-      g.strokeStyle = "rgba(90,90,90,.45)"; g.lineWidth = 5;
-      g.strokeRect(0, 0, s, s); g.strokeRect(s, 0, s, s);
-      g.strokeRect(0, s, s, s); g.strokeRect(s, s, s, s);
+  function priceTagTex(prod) {
+    return canvasTex(256, 128, function (g, w, h) {
+      g.fillStyle = "#fbfaf6"; g.fillRect(0, 0, w, h);
+      g.fillStyle = "#2e6b4f"; g.fillRect(0, 0, w, 14);
+      g.strokeStyle = "#9aa0a6"; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, h - 4);
+      g.fillStyle = "#20262c"; g.textAlign = "center";
+      fitFont(g, prod.name, w - 22, 36, "800");
+      g.fillText(prod.name, w / 2, 50);
+      g.fillStyle = "#8c2f2f";
+      fitFont(g, money(prod.price), w - 22, 50, "900");
+      g.fillText(money(prod.price), w / 2, 102);
     });
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
-    return t;
   }
-  function woodTex(rx, ry) {
-    var t = canvasTex(256, 256, function (g, w, h) {
-      var tones = ["#b98a5e", "#a87a50", "#c49568", "#9c6f46"];
-      for (var i = 0; i < 4; i++) {
-        g.fillStyle = tones[i]; g.fillRect(0, i * 64, w, 64);
-        g.strokeStyle = "rgba(80,50,25,.55)"; g.lineWidth = 4;
-        g.strokeRect(-4, i * 64, w + 8, 64);
-        g.strokeStyle = "rgba(80,50,25,.25)"; g.lineWidth = 2;
-        for (var k = 0; k < 4; k++) {
-          g.beginPath(); g.moveTo(0, i * 64 + 12 + k * 14);
-          g.bezierCurveTo(80, i * 64 + 8 + k * 14, 170, i * 64 + 18 + k * 14, w, i * 64 + 12 + k * 14);
-          g.stroke();
-        }
-      }
-    });
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
-    return t;
-  }
-  function floorPlane(w, d, texture, x, z, y) {
-    var m = new THREE.Mesh(new THREE.PlaneGeometry(w, d),
-      new THREE.MeshStandardMaterial({ map: texture, roughness: 0.55 }));
-    m.rotation.x = -Math.PI / 2; m.position.set(x, y || 0, z);
-    m.receiveShadow = true; scene.add(m); return m;
-  }
-  function hex(n) { return "#" + new THREE.Color(n).getHexString(); }
 
-  /* decorative stock, instanced for speed */
-  var decorBoxes = [], decorCyls = [], decorSpheres = [];
-  function decorBox(x, y, z, w, h, d, color, ry) { decorBoxes.push([x, y, z, w, h, d, color, ry || 0]); }
-  function decorCyl(x, y, z, r, h, color) { decorCyls.push([x, y, z, r, h, color]); }
-  function decorSphere(x, y, z, r, color) { decorSpheres.push([x, y, z, r, color]); }
+  /* ================= geometry helpers / colliders ================= */
+  var colliders = [];
+  function addCollider(cx, cz, w, d) { colliders.push({ minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2 }); }
+  var matCache = {};
+  function mat(color, rough, metal) {
+    var key = color + "|" + (rough == null ? 0.82 : rough) + "|" + (metal || 0);
+    if (!matCache[key]) matCache[key] = new THREE.MeshLambertMaterial({ color: color });
+    return matCache[key];
+  }
+  var geoCache = {};
+  function cachedGeo(key, make) { if (!geoCache[key]) geoCache[key] = make(); return geoCache[key]; }
+  function box(w, h, d, material, x, y, z, parent) {
+    var m = new THREE.Mesh(cachedGeo("b" + w + "," + h + "," + d, function () { return new THREE.BoxGeometry(w, h, d); }), material);
+    m.position.set(x, y, z); m.castShadow = false; m.receiveShadow = true;
+    (parent || scene).add(m); return m;
+  }
+  function solidBox(w, h, d, material, x, y, z, parent) { var m = box(w, h, d, material, x, y, z, parent); addCollider(x, z, w, d); return m; }
+  function cyl(rt, rb, h, seg, material, x, y, z, parent) {
+    var m = new THREE.Mesh(cachedGeo("c" + rt + "," + rb + "," + h + "," + seg, function () { return new THREE.CylinderGeometry(rt, rb, h, seg); }), material);
+    m.position.set(x, y, z); m.castShadow = false; m.receiveShadow = true;
+    (parent || scene).add(m); return m;
+  }
+  function sphere(r, material, x, y, z, parent) {
+    var m = new THREE.Mesh(cachedGeo("s" + r, function () { return new THREE.SphereGeometry(r, 20, 15); }), material);
+    m.position.set(x, y, z); m.castShadow = false; m.receiveShadow = true;
+    (parent || scene).add(m); return m;
+  }
+  function plane(w, h, material, x, y, z, ry, parent) {
+    var m = new THREE.Mesh(cachedGeo("p" + w + "," + h, function () { return new THREE.PlaneGeometry(w, h); }), material);
+    m.position.set(x, y, z); m.rotation.y = ry || 0; m.receiveShadow = true;
+    (parent || scene).add(m); return m;
+  }
+  function floorPlane(w, d, texture, x, z, y, rough) {
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(w, d),
+      new THREE.MeshStandardMaterial({ map: texture, roughness: rough == null ? 0.32 : rough, metalness: 0.04 }));
+    m.rotation.x = -Math.PI / 2; m.position.set(x, y || 0, z); m.receiveShadow = true; scene.add(m); return m;
+  }
+
+  var WALLM = new THREE.MeshLambertMaterial({ map: wallTex(10, 2) });
+  var CHROME = mat(0xb9c1c9, 0.32, 0.78), STEEL = mat(0x8d959e, 0.45, 0.65),
+      DARKM = mat(0x2b3138, 0.62), WHITEM = mat(0xf2f0ea, 0.6), TEALM = mat(0x2f5f63, 0.7),
+      WOODM = new THREE.MeshLambertMaterial({ map: laminateTex(2, 1) });
+  var GLASS = new THREE.MeshStandardMaterial({ color: 0xb9d2dc, transparent: true, opacity: 0.18,
+    roughness: 0.08, metalness: 0.15, side: THREE.DoubleSide, depthWrite: false });
+
+  function planter(x, z, s) {
+    s = s || 1;
+    cyl(0.5 * s, 0.4 * s, 0.58 * s, 20, mat(0x4a4f4a, 0.85), x, 0.29 * s, z);
+    cyl(0.46 * s, 0.46 * s, 0.07 * s, 20, mat(0x3d2f22, 1), x, 0.6 * s, z);
+    cyl(0.045 * s, 0.07 * s, 0.8 * s, 10, mat(0x6b4e35, 0.95), x, 0.98 * s, z);
+    var greens = [0x3d6b4a, 0x4a7a55, 0x355e42];
+    [[0,1.72,0,0.55],[-0.36,1.45,0.12,0.37],[0.36,1.5,-0.1,0.4],[0.04,2.08,0.04,0.37]].forEach(function (p, i) {
+      var leaf = sphere(p[3] * s, mat(greens[i % 3], 0.98), x + p[0] * s, p[1] * s, z + p[2] * s);
+      leaf.scale.y = 0.88; if (i > 0) leaf.castShadow = false;
+    });
+    addCollider(x, z, 0.95 * s, 0.95 * s);
+  }
+  function bench(x, z, ry) {
+    var g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+    for (var i = -1; i <= 1; i++) box(2.5, 0.07, 0.17, WOODM, 0, 0.52, i * 0.2, g);
+    box(2.5, 0.5, 0.07, WOODM, 0, 0.95, -0.32, g);
+    box(0.12, 0.52, 0.58, DARKM, -1.05, 0.26, 0, g);
+    box(0.12, 0.52, 0.58, DARKM, 1.05, 0.26, 0, g);
+    var alongZ = Math.abs(Math.sin(ry)) > 0.5;
+    addCollider(x, z, alongZ ? 0.8 : 2.6, alongZ ? 2.6 : 0.8);
+  }
+  function poster(title, sub, bg, x, y, z, ry, w, h) {
+    w = w || 2.1; h = h || 2.85;
+    box(w + 0.12, h + 0.12, 0.06, DARKM, x - Math.sin(ry) * 0.045, y, z - Math.cos(ry) * 0.045).rotation.y = ry;
+    return plane(w, h, new THREE.MeshBasicMaterial({ map: posterTex(title, sub, bg) }), x, y, z, ry);
+  }
+  function hangingSign(text, sub, bg, fg, x, z, ry, w, y) {
+    y = y || 3.55; w = w || 4.6;
+    var h = sub ? w * 0.26 : w * 0.20;
+    var tex = signTex(text, bg, fg, sub);
+    plane(w, h, new THREE.MeshBasicMaterial({ map: tex }), x, y, z, ry);
+    plane(w, h, new THREE.MeshBasicMaterial({ map: tex }), x - Math.sin(ry) * 0.06, y, z - Math.cos(ry) * 0.06, ry + Math.PI);
+    box(w + 0.08, h + 0.08, 0.045, DARKM, x - Math.sin(ry) * 0.03, y, z - Math.cos(ry) * 0.03).rotation.y = ry;
+    [-w / 2 + 0.45, w / 2 - 0.45].forEach(function (off) {
+      cyl(0.02, 0.02, Math.max(0.2, 4.55 - y - h / 2), 8, CHROME,
+        x + Math.cos(ry) * off, (4.55 + y + h / 2) / 2, z - Math.sin(ry) * off);
+    });
+  }
+
+  /* decorative instanced stock */
+  var decor = { box: [], cyl: [] };
+  function decorBox(x, y, z, w, h, d, color, ry) { decor.box.push([x, y, z, w, h, d, color, ry || 0]); }
+  function decorCyl(x, y, z, r, h, color) { decor.cyl.push([x, y, z, r, h, color]); }
   function buildDecor() {
     var dummy = new THREE.Object3D(), col = new THREE.Color();
-    var packTex = canvasTex(128, 128, function (g, w, h) {
-      g.fillStyle = "#f4f4f4"; g.fillRect(0, 0, w, h);
-      g.fillStyle = "rgba(0,0,0,.20)"; g.fillRect(0, 0, w, 20);
-      g.fillStyle = "#ffffff"; g.fillRect(18, 38, w - 36, 52);
-      g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 3; g.strokeRect(18, 38, w - 36, 52);
-      g.fillStyle = "rgba(20,48,77,.75)";
-      g.fillRect(28, 50, w - 56, 9); g.fillRect(28, 67, w - 76, 9);
-      g.fillStyle = "rgba(0,0,0,.16)"; g.fillRect(0, h - 16, w, 16);
-    });
-    function fill(geo, list, place) {
+    var material = new THREE.MeshLambertMaterial({ map: packageTex });
+    function fill(geo, list, isBox) {
       if (!list.length) return;
-      var material = geo.type === "SphereGeometry"
-        ? new THREE.MeshStandardMaterial({ roughness: 0.8 })
-        : new THREE.MeshStandardMaterial({ roughness: 0.8, map: packTex });
       var im = new THREE.InstancedMesh(geo, material, list.length);
       list.forEach(function (it, i) {
-        place(it, dummy); dummy.updateMatrix();
-        im.setMatrixAt(i, dummy.matrix);
-        im.setColorAt(i, col.setHex(it[it.length - (geo.type === "BoxGeometry" ? 2 : 1)]));
+        if (isBox) { dummy.position.set(it[0], it[1], it[2]); dummy.scale.set(it[3], it[4], it[5]); dummy.rotation.set(0, it[7], 0); }
+        else { dummy.position.set(it[0], it[1], it[2]); dummy.scale.set(it[3] * 2, it[4], it[3] * 2); dummy.rotation.set(0, 0, 0); }
+        dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix);
+        im.setColorAt(i, col.setHex(isBox ? it[6] : it[5]));
       });
-      im.castShadow = false; im.receiveShadow = true;
-      scene.add(im);
+      im.receiveShadow = true; scene.add(im);
     }
-    fill(new THREE.BoxGeometry(1, 1, 1), decorBoxes, function (it, d) {
-      d.position.set(it[0], it[1], it[2]); d.scale.set(it[3], it[4], it[5]); d.rotation.set(0, it[7], 0);
-    });
-    fill(new THREE.CylinderGeometry(0.5, 0.5, 1, 14), decorCyls, function (it, d) {
-      d.position.set(it[0], it[1], it[2]); d.scale.set(it[3] * 2, it[4], it[3] * 2); d.rotation.set(0, 0, 0);
-    });
-    fill(new THREE.SphereGeometry(0.5, 16, 12), decorSpheres, function (it, d) {
-      d.position.set(it[0], it[1], it[2]); d.scale.set(it[3] * 2, it[3] * 2, it[3] * 2); d.rotation.set(0, 0, 0);
-    });
+    fill(new THREE.BoxGeometry(1, 1, 1), decor.box, true);
+    fill(new THREE.CylinderGeometry(0.5, 0.5, 1, 16), decor.cyl, false);
   }
 
-  /* ================= product meshes (origin at base, front = +z) ================= */
-  function labelPlane(w, h, color, x, y, z, parent) {
-    return plane(w, h, new THREE.MeshStandardMaterial({ color: color, roughness: 0.6 }), x, y, z, 0, parent);
-  }
-  function makeProductMesh(kind, color) {
-    var g = new THREE.Group();
-    var main = mat(color, 0.6), dark = mat(0x22262e, 0.55), white = mat(0xffffff, 0.55);
-    function B(w, h, d, m, x, y, z) { return box(w, h, d, m, x, y, z, g); }
-    function C(rt, rb, h, m, x, y, z) { return cyl(rt, rb, h, 18, m, x, y, z, g); }
-    function S(r, m, x, y, z) { return sphere(r, m, x, y, z, g); }
-    switch (kind) {
-      case "bottle": case "oilbottle":
-        C(0.13, 0.14, 0.42, main, 0, 0.21, 0);
-        C(0.05, 0.13, 0.14, main, 0, 0.49, 0);
-        C(0.055, 0.055, 0.09, mat(kind === "bottle" ? 0x2456c8 : 0xd9a441, 0.5), 0, 0.60, 0);
-        labelPlane(0.19, 0.22, kind === "bottle" ? 0x2456c8 : 0xf6e3c2, 0, 0.22, 0.135, g);
-        break;
-      case "cereal": case "puzzle": case "eggs":
-        B(0.42, 0.56, 0.16, main, 0, 0.28, 0);
-        labelPlane(0.34, 0.30, 0xffffff, 0, 0.34, 0.085, g);
-        labelPlane(0.34, 0.12, kind === "eggs" ? 0xf4a261 : 0xd7263d, 0, 0.10, 0.085, g);
-        S(0.09, mat(0xffd166, 0.5), 0, 0.36, 0.09).scale.z = 0.35;
-        break;
-      case "cheese":
-        B(0.46, 0.30, 0.30, main, 0, 0.15, 0);
-        [[-0.12, 0.18], [0.10, 0.10], [0.14, 0.22]].forEach(function (p) {
-          var hole = S(0.045, mat(0xd9a441, 0.7), p[0], p[1], 0.15); hole.scale.z = 0.3;
-        });
-        break;
-      case "coffee":
-        B(0.36, 0.50, 0.22, main, 0, 0.25, 0);
-        B(0.38, 0.10, 0.24, mat(0x4a2f1d, 0.7), 0, 0.52, 0);
-        labelPlane(0.26, 0.24, 0xf6e3c2, 0, 0.26, 0.115, g);
-        break;
-      case "loaf":
-        var loaf = S(0.30, main, 0, 0.20, 0); loaf.scale.set(1.25, 0.72, 0.85);
-        B(0.50, 0.10, 0.44, mat(0xc2185b, 0.6), 0, 0.13, 0);
-        break;
-      case "fruit":
-        B(0.62, 0.26, 0.46, mat(0x9a6a42, 0.85), 0, 0.13, 0);
-        B(0.66, 0.07, 0.50, mat(0x7a5138, 0.85), 0, 0.28, 0);
-        [[-0.18, -0.10], [0, -0.12], [0.18, -0.10], [-0.09, 0.10], [0.10, 0.10], [0, 0]].forEach(function (p, i) {
-          S(0.105, mat(i % 3 === 2 ? 0xf4841f : color, 0.45), p[0], 0.38, p[1]);
-        });
-        break;
-      case "phone": case "tablet": {
-        var w = kind === "phone" ? 0.30 : 0.48, h = kind === "phone" ? 0.58 : 0.62;
-        var body = B(w, h, 0.05, main, 0, h / 2 + 0.04, 0); body.rotation.x = -0.10;
-        var scr = labelPlane(w - 0.05, h - 0.08, 0x37b6e8, 0, h / 2 + 0.04, 0.032, g);
-        scr.material = new THREE.MeshStandardMaterial({ color: 0x37b6e8, emissive: 0x1177aa, emissiveIntensity: 0.8, roughness: 0.3 });
-        scr.rotation.x = -0.10;
-        B(w * 0.8, 0.05, 0.24, dark, 0, 0.025, 0.02);
-        break;
-      }
-      case "earbuds": case "charger":
-        B(0.30, 0.34, 0.16, main, 0, 0.17, 0);
-        labelPlane(0.22, 0.20, 0x2456c8, 0, 0.19, 0.085, g);
-        S(0.06, white, -0.06, 0.20, 0.10); S(0.06, white, 0.06, 0.20, 0.10);
-        break;
-      case "watch": {
-        var band = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.045, 10, 28), mat(0x2456c8, 0.6));
-        band.position.y = 0.24; band.castShadow = true; g.add(band);
-        B(0.20, 0.24, 0.07, main, 0, 0.30, 0.15);
-        labelPlane(0.15, 0.18, 0x37b6e8, 0, 0.30, 0.19, g);
-        B(0.34, 0.05, 0.26, dark, 0, 0.025, 0);
-        break;
-      }
-      case "speaker":
-        C(0.17, 0.19, 0.48, main, 0, 0.24, 0);
-        C(0.13, 0.13, 0.04, dark, 0, 0.50, 0);
-        labelPlane(0.16, 0.16, 0x8ecbe9, 0, 0.26, 0.175, g);
-        break;
-      case "laptop": {
-        B(0.78, 0.05, 0.54, main, 0, 0.05, 0.04);
-        B(0.68, 0.02, 0.40, dark, 0, 0.085, 0.05);
-        var lid = B(0.78, 0.52, 0.04, main, 0, 0.33, -0.24); lid.rotation.x = -0.22;
-        var lscr = labelPlane(0.70, 0.44, 0x37b6e8, 0, 0.34, -0.205, g);
-        lscr.material = new THREE.MeshStandardMaterial({ color: 0x37b6e8, emissive: 0x1177aa, emissiveIntensity: 0.85, roughness: 0.3 });
-        lscr.rotation.x = -0.22;
-        break;
-      }
-      case "headphones": {
-        var arc = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.045, 10, 32, Math.PI), main);
-        arc.position.y = 0.30; arc.castShadow = true; g.add(arc);
-        var cupL = C(0.11, 0.11, 0.09, main, -0.24, 0.28, 0); cupL.rotation.z = Math.PI / 2;
-        var cupR = C(0.11, 0.11, 0.09, main, 0.24, 0.28, 0); cupR.rotation.z = Math.PI / 2;
-        C(0.035, 0.035, 0.30, dark, 0, 0.15, -0.05);
-        B(0.40, 0.05, 0.30, dark, 0, 0.025, 0);
-        break;
-      }
-      case "tshirt": case "jeans": case "scarf": {
-        var cols = [color, 0xffffff, kind === "jeans" ? 0x1c2f57 : 0xef476f];
-        cols.forEach(function (c, i) { B(0.48 - i * 0.04, 0.13, 0.36, mat(c, 0.9), 0, 0.07 + i * 0.135, 0); });
-        labelPlane(0.30, 0.09, 0xffd166, 0, 0.34, 0.17, g);
-        break;
-      }
-      case "shoes":
-        B(0.56, 0.20, 0.38, mat(0xffffff, 0.7), 0, 0.10, -0.05);
-        labelPlane(0.44, 0.12, color, 0, 0.11, 0.145, g);
-        [-0.14, 0.14].forEach(function (x) {
-          var shoe = S(0.16, main, x, 0.30, 0.02); shoe.scale.set(0.72, 0.62, 1.55);
-          B(0.20, 0.06, 0.50, white, x, 0.23, 0.02);
-        });
-        break;
-      case "hat": {
-        var dome = new THREE.Mesh(new THREE.SphereGeometry(0.24, 22, 14, 0, Math.PI * 2, 0, Math.PI / 2), main);
-        dome.position.y = 0.10; dome.castShadow = true; g.add(dome);
-        C(0.36, 0.36, 0.035, main, 0, 0.10, 0);
-        C(0.245, 0.245, 0.07, mat(0xc2185b, 0.7), 0, 0.13, 0);
-        C(0.10, 0.13, 0.10, dark, 0, 0.05, 0);
-        break;
-      }
-      case "handbag":
-        B(0.50, 0.42, 0.20, main, 0, 0.21, 0);
-        B(0.52, 0.09, 0.22, mat(0x5f351d, 0.7), 0, 0.44, 0);
-        var handle = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 8, 24, Math.PI), mat(0x5f351d, 0.7));
-        handle.position.y = 0.48; handle.castShadow = true; g.add(handle);
-        labelPlane(0.16, 0.12, 0xffd166, 0, 0.30, 0.105, g);
-        break;
-      case "dress": case "jacket": {
-        C(0.03, 0.03, 0.55, dark, 0, 0.28, 0);
-        C(0.20, 0.24, 0.05, dark, 0, 0.03, 0);
-        var torso = C(0.17, 0.23, 0.52, main, 0, 0.82, 0); torso.scale.z = 0.62;
-        if (kind === "dress") {
-          var skirt = C(0.23, 0.42, 0.48, main, 0, 0.38, 0); skirt.scale.z = 0.62;
-          var belt = C(0.24, 0.24, 0.08, mat(0xffd166, 0.6), 0, 0.60, 0); belt.scale.z = 0.62;
-        } else {
-          B(0.07, 0.46, 0.05, white, 0, 0.80, 0.13);
-          [-0.26, 0.26].forEach(function (x) {
-            var arm = C(0.07, 0.06, 0.48, main, x, 0.78, 0); arm.rotation.z = x > 0 ? 0.35 : -0.35;
-          });
-        }
-        S(0.11, mat(0xf1c27d, 0.65), 0, 1.20, 0);
-        break;
-      }
-      case "train":
-        B(0.72, 0.24, 0.30, main, -0.05, 0.22, 0);
-        B(0.26, 0.34, 0.30, mat(0xd7263d, 0.6), -0.28, 0.42, 0);
-        C(0.07, 0.09, 0.22, dark, 0.22, 0.45, 0);
-        B(0.80, 0.07, 0.34, mat(0x6f4a2f, 0.8), -0.02, 0.08, 0);
-        [-0.28, 0.05, 0.28].forEach(function (x) {
-          [-0.17, 0.17].forEach(function (z) {
-            var wh = C(0.085, 0.085, 0.05, dark, x, 0.085, z); wh.rotation.x = Math.PI / 2;
-          });
-        });
-        break;
-      case "ball": {
-        S(0.27, main, 0, 0.28, 0);
-        var stripe = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.035, 8, 32), white);
-        stripe.position.y = 0.28; stripe.rotation.x = Math.PI / 2.6; stripe.castShadow = true; g.add(stripe);
-        C(0.16, 0.20, 0.05, dark, 0, 0.025, 0);
-        break;
-      }
-      case "teddy": {
-        var body = S(0.26, main, 0, 0.30, 0); body.scale.y = 1.15;
-        S(0.20, main, 0, 0.72, 0);
-        S(0.085, main, -0.16, 0.88, 0); S(0.085, main, 0.16, 0.88, 0);
-        var muzzle = S(0.10, mat(0xe8cfae, 0.8), 0, 0.66, 0.15); muzzle.scale.z = 0.7;
-        S(0.035, dark, -0.07, 0.76, 0.17); S(0.035, dark, 0.07, 0.76, 0.17);
-        var belly = S(0.17, mat(0xe8cfae, 0.8), 0, 0.30, 0.14); belly.scale.z = 0.55;
-        [-0.28, 0.28].forEach(function (x) { var a = S(0.11, main, x, 0.42, 0.05); a.scale.y = 1.5; });
-        [-0.16, 0.16].forEach(function (x) { var l = S(0.12, main, x, 0.10, 0.16); l.scale.z = 1.4; });
-        break;
-      }
-      case "kite": {
-        var diamond = B(0.52, 0.52, 0.03, main, 0, 0.52, 0); diamond.rotation.z = Math.PI / 4;
-        labelPlane(0.20, 0.20, 0xffd166, 0, 0.52, 0.025, g).rotation.z = Math.PI / 4;
-        C(0.03, 0.03, 0.42, dark, 0, 0.21, -0.08);
-        B(0.44, 0.05, 0.30, dark, 0, 0.025, 0);
-        break;
-      }
-      case "car":
-        B(0.68, 0.20, 0.34, main, 0, 0.20, 0);
-        B(0.36, 0.20, 0.32, mat(0x8ecbe9, 0.35), -0.03, 0.39, 0);
-        [-0.22, 0.22].forEach(function (x) {
-          [-0.18, 0.18].forEach(function (z) {
-            var wh = C(0.10, 0.10, 0.06, dark, x, 0.10, z); wh.rotation.x = Math.PI / 2;
-          });
-        });
-        labelPlane(0.10, 0.08, 0xffd166, 0.345, 0.22, 0.09, g).rotation.y = Math.PI / 2;
-        break;
-      case "blocks": {
-        var cols2 = [0xd7263d, 0x2456c8, 0xf6c945, 0x2a9d8f, 0x9b5de5];
-        [[-0.16, 0.14, 0], [0.16, 0.14, 0.02], [0, 0.14, -0.18], [-0.08, 0.42, -0.05], [0.10, 0.42, 0.06], [0, 0.70, 0]]
-          .forEach(function (p, i) {
-            var cube = B(0.27, 0.27, 0.27, mat(cols2[i % cols2.length], 0.65), p[0], p[1], p[2]);
-            cube.rotation.y = (i % 3 - 1) * 0.22;
-          });
-        break;
-      }
-      case "doll": {
-        var skirt2 = C(0.14, 0.30, 0.44, main, 0, 0.22, 0); skirt2.scale.z = 0.8;
-        C(0.13, 0.15, 0.26, main, 0, 0.55, 0);
-        S(0.14, mat(0xf1c27d, 0.65), 0, 0.80, 0);
-        var hair = S(0.15, mat(0x6b3a1e, 0.85), 0, 0.86, -0.03); hair.scale.y = 0.85;
-        [-0.19, 0.19].forEach(function (x) {
-          var a2 = C(0.04, 0.035, 0.30, mat(0xf1c27d, 0.65), x, 0.56, 0);
-          a2.rotation.z = x > 0 ? 0.6 : -0.6;
-        });
-        break;
-      }
-      default:
-        B(0.42, 0.5, 0.3, main, 0, 0.25, 0);
-        labelPlane(0.3, 0.26, 0xffffff, 0, 0.28, 0.155, g);
-    }
-    g.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
-    return g;
-  }
-
-  /* ================= people ================= */
-  var people = [];
+  /* ================= people: natural proportions, stylised 3D figures ================= */
+  var people = [], shoppers = [];
   function nameSprite(name, role, bg) {
-    var tex = canvasTex(512, 150, function (g, w, h) {
+    var tex = canvasTex(512, 140, function (g, w, h) {
       g.fillStyle = bg;
-      g.beginPath();
-      if (g.roundRect) g.roundRect(6, 6, w - 12, h - 12, 42); else g.rect(6, 6, w - 12, h - 12);
-      g.fill();
-      g.strokeStyle = "#ffffff"; g.lineWidth = 7; g.stroke();
+      g.beginPath(); if (g.roundRect) g.roundRect(5, 5, w - 10, h - 10, 26); else g.rect(5, 5, w - 10, h - 10); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 5; g.stroke();
       g.fillStyle = "#ffffff"; g.textAlign = "center";
-      fitFont(g, name, w - 70, 64, "900"); g.fillText(name, w / 2, 68);
-      fitFont(g, role, w - 70, 42, "700"); g.fillText(role, w / 2, 122);
+      fitFont(g, name, w - 60, 58, "800"); g.fillText(name, w / 2, 64);
+      fitFont(g, role, w - 60, 40, "650"); g.fillText(role, w / 2, 114);
     });
     var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-    sp.scale.set(1.55, 0.45, 1);
-    return sp;
+    sp.scale.set(1.28, 0.35, 1); return sp;
+  }
+  function miniBuggy(parent, shirtColor) {
+    var g = new THREE.Group(); g.position.set(0, 0, 0.78); parent.add(g);
+    var wire = mat(0xaeb7bf, 0.38, 0.72), dark = mat(0x2b3138, 0.7);
+    [[0.92,0.95,0.62],[0.44,0.76,0.48]].forEach(function (r) {
+      box(r[1], 0.03, 0.03, wire, 0, r[0], -r[2] / 2, g); box(r[1], 0.03, 0.03, wire, 0, r[0], r[2] / 2, g);
+      box(0.03, 0.03, r[2], wire, -r[1] / 2, r[0], 0, g); box(0.03, 0.03, r[2], wire, r[1] / 2, r[0], 0, g);
+    });
+    for (var x = -0.4; x <= 0.401; x += 0.27) {
+      box(0.02, 0.5, 0.02, wire, x, 0.68, -0.29, g); box(0.02, 0.5, 0.02, wire, x, 0.68, 0.29, g);
+    }
+    var handle = cyl(0.026, 0.026, 0.88, 12, mat(shirtColor, 0.6), 0, 1.02, -0.42, g);
+    handle.rotation.z = Math.PI / 2;
+    [[-0.34,-0.24],[0.34,-0.24],[-0.34,0.24],[0.34,0.24]].forEach(function (p) {
+      box(0.035, 0.42, 0.035, wire, p[0], 0.24, p[1], g);
+      var wheel = cyl(0.09, 0.09, 0.05, 16, dark, p[0], 0.09, p[1], g);
+      wheel.rotation.z = Math.PI / 2;
+    });
+    box(0.42, 0.3, 0.3, mat(0xc8b28a, 0.85), -0.16, 0.72, 0.02, g);
+    box(0.34, 0.26, 0.28, mat(0x9ab0a0, 0.85), 0.22, 0.7, -0.05, g);
+    g.traverse(function (o) { if (o.isMesh) o.castShadow = false; });
+    return g;
   }
   function makePerson(opts) {
     var g = new THREE.Group();
-    var skin = mat(opts.skin, 0.65), shirt = mat(opts.shirt, 0.8),
-        pants = mat(opts.pants, 0.85), hairM = mat(opts.hair, 0.9), shoeM = mat(0x22262e, 0.7);
+    var skin = mat(opts.skin, 0.62), shirt = mat(opts.shirt, 0.88),
+        pants = mat(opts.pants || 0x353c44, 0.9), hairM = mat(opts.hair, 0.92), shoeM = mat(0x24282e, 0.72);
     function limb(r, len, m, x, y, z) {
       var pivot = new THREE.Group(); pivot.position.set(x, y, z); g.add(pivot);
-      var mesh = cyl(r, r * 0.85, len, 12, m, 0, -len / 2, 0, pivot);
-      mesh.castShadow = true;
+      cyl(r, r * 0.82, len, 14, m, 0, -len / 2, 0, pivot);
       return pivot;
     }
-    var legL = limb(0.085, 0.82, pants, -0.13, 0.88, 0);
-    var legR = limb(0.085, 0.82, pants, 0.13, 0.88, 0);
-    box(0.16, 0.09, 0.30, shoeM, 0, -0.84, 0.05, legL);
-    box(0.16, 0.09, 0.30, shoeM, 0, -0.84, 0.05, legR);
-    var torso = cyl(0.21, 0.26, 0.62, 18, shirt, 0, 1.19, 0, g); torso.scale.z = 0.72;
+    var legL = limb(0.072, 0.84, pants, -0.11, 0.9, 0);
+    var legR = limb(0.072, 0.84, pants, 0.11, 0.9, 0);
+    box(0.13, 0.08, 0.28, shoeM, 0, -0.86, 0.05, legL);
+    box(0.13, 0.08, 0.28, shoeM, 0, -0.86, 0.05, legR);
+    box(0.34, 0.22, 0.22, pants, 0, 0.94, 0, g);
+    var torso = cyl(0.175, 0.205, 0.58, 16, shirt, 0, 1.28, 0, g); torso.scale.z = 0.68;
+    var shoulders = sphere(0.19, shirt, 0, 1.53, 0, g); shoulders.scale.set(1.28, 0.55, 0.72);
     if (opts.apron) {
-      var apron = box(0.40, 0.58, 0.05, mat(opts.apron, 0.85), 0, 1.10, 0.17, g);
-      apron.rotation.x = 0.06;
-      plane(0.20, 0.11, mat(0xffffff, 0.6), 0.10, 1.34, 0.205, 0, g);
+      var apron = box(0.36, 0.56, 0.035, mat(opts.apron, 0.88), 0, 1.18, 0.135, g); apron.rotation.x = 0.05;
+      plane(0.17, 0.1, WHITEM, 0.09, 1.42, 0.16, 0, g);
     }
-    var armL = limb(0.065, 0.62, shirt, -0.30, 1.44, 0);
-    var armR = limb(0.065, 0.62, shirt, 0.30, 1.44, 0);
-    sphere(0.075, skin, 0, -0.66, 0, armL);
-    sphere(0.075, skin, 0, -0.66, 0, armR);
-    armL.rotation.z = 0.16; armR.rotation.z = -0.16;
-    var headG = new THREE.Group(); headG.position.y = 1.68; g.add(headG);
-    sphere(0.21, skin, 0, 0, 0, headG);
-    var hair = sphere(0.225, hairM, 0, 0.055, -0.035, headG); hair.scale.set(1, 0.82, 1);
-    if (opts.longHair) { var lh = box(0.34, 0.55, 0.12, hairM, 0, -0.28, -0.17, headG); lh.rotation.x = 0.08; }
-    sphere(0.028, mat(0x1a1a1a, 0.5), -0.075, 0.02, 0.195, headG);
-    sphere(0.028, mat(0x1a1a1a, 0.5), 0.075, 0.02, 0.195, headG);
-    var nose = sphere(0.035, skin, 0, -0.04, 0.21, headG); nose.scale.z = 0.8;
+    var armL = limb(0.052, 0.6, shirt, -0.26, 1.5, 0);
+    var armR = limb(0.052, 0.6, shirt, 0.26, 1.5, 0);
+    sphere(0.058, skin, 0, -0.63, 0, armL);
+    sphere(0.058, skin, 0, -0.63, 0, armR);
+    armL.rotation.z = 0.13; armR.rotation.z = -0.13;
+
+    var headG = new THREE.Group(); headG.position.y = 1.76; g.add(headG);
+    var head = sphere(0.135, skin, 0, 0, 0, headG); head.scale.set(0.92, 1.08, 0.98);
+    var hair = sphere(0.142, hairM, 0, 0.045, -0.028, headG); hair.scale.set(0.96, 0.88, 1.0);
+    if (opts.longHair) { var lh = box(0.25, 0.46, 0.09, hairM, 0, -0.24, -0.12, headG); lh.rotation.x = 0.07; }
+    sphere(0.016, mat(0x1c1c1c, 0.45), -0.048, 0.01, 0.122, headG);
+    sphere(0.016, mat(0x1c1c1c, 0.45), 0.048, 0.01, 0.122, headG);
     g.traverse(function (o) { if (o.isMesh) o.castShadow = false; });
-    torso.castShadow = true;
-    headG.children[0].castShadow = true;
-    legL.children[0].castShadow = true;
-    legR.children[0].castShadow = true;
-    var tag = nameSprite(opts.name, opts.role, opts.tagBg || "#14304d");
-    tag.position.y = 2.22; g.add(tag);
+    torso.castShadow = true; head.castShadow = true;
+    legL.children[0].castShadow = true; legR.children[0].castShadow = true;
+    if (opts.tag !== false) {
+      var tag = nameSprite(opts.name, opts.role, opts.tagBg || "#232b32");
+      tag.position.y = 2.12; g.add(tag);
+    }
+    if (opts.buggy) miniBuggy(g, opts.shirt);
     g.position.set(opts.x, 0, opts.z);
     g.rotation.y = opts.ry || 0;
     scene.add(g);
     var person = { group: g, armL: armL, armR: armR, legL: legL, legR: legR, head: headG,
       name: opts.name, role: opts.role, greeting: opts.greeting || "", store: opts.store || "",
-      x: opts.x, z: opts.z, baseRy: opts.ry || 0, phase: rnd() * 6.28, walker: !!opts.walker,
-      walkDir: opts.walkDir || 1, laneX: opts.x, speed: opts.speed || 0.85 };
+      storeKey: opts.storeKey || "", x: opts.x, z: opts.z, baseRy: opts.ry || 0, phase: rnd() * 6.28,
+      walker: !!opts.walker, browser: !!opts.browser, buggy: !!opts.buggy,
+      axis: opts.axis || "z", dir: opts.dir || 1, min: opts.min, max: opts.max, speed: opts.speed || 0.85 };
     people.push(person);
-    if (!opts.walker) addCollider(opts.x, opts.z, 0.62, 0.62);
+    if (opts.shopper) shoppers.push(person);
+    if (opts.collide) addCollider(opts.x, opts.z, 0.55, 0.55);
     return person;
   }
 
   /* ================= mall shell ================= */
-  var WALL = mat(0xf3ede2, 0.9), TEAL = mat(0x146b7a, 0.65), DARKTEAL = mat(0x0d3f4a, 0.65),
-      CHROME = mat(0xb8c0c8, 0.35, 0.75), WOOD = mat(0x9a6a42, 0.85), DARK = mat(0x22262e, 0.6),
-      WHITE = mat(0xffffff, 0.6), GOLD = mat(0xd9a441, 0.4, 0.6);
-  var GLASS = new THREE.MeshStandardMaterial({ color: 0xaedcf2, transparent: true, opacity: 0.20,
-    roughness: 0.12, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
-
-  function planter(x, z, s) {
-    s = s || 1;
-    cyl(0.55 * s, 0.42 * s, 0.62 * s, 18, TEAL, x, 0.31 * s, z);
-    cyl(0.50 * s, 0.50 * s, 0.08 * s, 18, mat(0x4a3520, 1), x, 0.64 * s, z);
-    cyl(0.06 * s, 0.09 * s, 0.85 * s, 10, mat(0x7a5138, 0.95), x, 1.05 * s, z);
-    var greens = [0x2e9e6b, 0x37b67e, 0x27855a];
-    [[0, 1.85, 0, 0.62], [-0.42, 1.55, 0.15, 0.42], [0.42, 1.60, -0.12, 0.45], [0.05, 2.25, 0.05, 0.42]]
-      .forEach(function (p, i) {
-        var leaf = sphere(p[3] * s, mat(greens[i % 3], 0.95), x + p[0] * s, p[1] * s, z + p[2] * s);
-        if (i > 0) leaf.castShadow = false;
-      });
-    addCollider(x, z, 1.05 * s, 1.05 * s);
-  }
-  function bench(x, z, ry) {
-    var g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
-    box(2.6, 0.14, 0.68, WOOD, 0, 0.56, 0, g);
-    box(2.6, 0.62, 0.13, WOOD, 0, 1.02, -0.34, g);
-    box(0.16, 0.56, 0.60, DARK, -1.05, 0.28, 0, g);
-    box(0.16, 0.56, 0.60, DARK, 1.05, 0.28, 0, g);
-    var alongZ = Math.abs(Math.sin(ry)) > 0.5;
-    addCollider(x, z, alongZ ? 0.85 : 2.7, alongZ ? 2.7 : 0.85);
-  }
-  function tableSet(x, z) {
-    cyl(0.78, 0.78, 0.07, 24, WHITE, x, 0.76, z);
-    cyl(0.07, 0.07, 0.74, 12, CHROME, x, 0.38, z);
-    cyl(0.34, 0.38, 0.05, 18, CHROME, x, 0.03, z);
-    [[-1.15, 0], [1.15, 0], [0, -1.15], [0, 1.15]].forEach(function (p) {
-      box(0.52, 0.08, 0.52, TEAL, x + p[0], 0.48, z + p[1]).castShadow = false;
-      box(0.52, 0.55, 0.08, TEAL, x + p[0] * 1.18, 0.80, z + p[1] * 1.18).castShadow = false;
-      box(0.46, 0.48, 0.46, DARK, x + p[0], 0.24, z + p[1]).castShadow = false;
-    });
-    addCollider(x, z, 2.5, 2.5);
-  }
-  function poster(title, sub, bg, x, y, z, ry, w, h) {
-    var m = plane(w || 2.2, h || 2.9,
-      new THREE.MeshBasicMaterial({ map: posterTex(title, sub, bg, "#ffffff") }), x, y, z, ry);
-    box((w || 2.2) + 0.14, (h || 2.9) + 0.14, 0.06, DARK,
-      x - Math.sin(ry) * 0.045, y, z - Math.cos(ry) * 0.045).rotation.y = ry;
-    return m;
-  }
-  function hangingSign(text, sub, bg, fg, x, z, ry, w, y) {
-    y = y || 3.55; w = w || 5.2;
-    var h = sub ? w * 0.30 : w * 0.22;
-    var tex = signTex(text, bg, fg, sub);
-    var m1 = plane(w, h, new THREE.MeshBasicMaterial({ map: tex }), x, y, z, ry);
-    var m2 = plane(w, h, new THREE.MeshBasicMaterial({ map: tex }),
-      x - Math.sin(ry) * 0.05, y, z - Math.cos(ry) * 0.05, ry + Math.PI);
-    box(w + 0.1, h + 0.1, 0.05, DARK, x - Math.sin(ry) * 0.025, y, z - Math.cos(ry) * 0.025).rotation.y = ry;
-    [-w / 2 + 0.4, w / 2 - 0.4].forEach(function (off) {
-      var rx = x + Math.cos(ry) * off, rz = z - Math.sin(ry) * off;
-      cyl(0.025, 0.025, 4.6 - y - h / 2, 8, CHROME, rx, (4.6 + y + h / 2) / 2, rz);
-    });
-    return m1;
-  }
-
   function buildShell() {
-    /* floors */
-    floorPlane(30, 39, tileTex("#e9e3d5", "#d9d1bf", 15, 19.5), 0, 0.5, 0);
-    floorPlane(30, 6, tileTex("#e2ecee", "#c7d8de", 15, 3), 0, 17, 0.008);
-    floorPlane(30, 5, tileTex("#e8e2f2", "#d3c9e6", 15, 2.5), 0, -16.5, 0.008);
-    var carpet = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 28),
-      new THREE.MeshStandardMaterial({ color: 0x8e2434, roughness: 0.95 }));
-    carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.016, 0);
-    carpet.receiveShadow = true; scene.add(carpet);
-    box(0.14, 0.02, 28, GOLD, -1.67, 0.02, 0).castShadow = false;
-    box(0.14, 0.02, 28, GOLD, 1.67, 0.02, 0).castShadow = false;
+    floorPlane(41, 34.5, concreteTex(10, 9), 0, 3.25, -0.02, 0.7);
+    floorPlane(10, 33.5, tileFloorTex("#d8d2c6", "#c9c1b2", "#8d8577", 5, 17), 0, 3.25, 0, 0.22);
+    floorPlane(15, 6, woodFloorTex(6, 3), -12.5, 17, 0.005, 0.45);
+    floorPlane(15, 6, woodFloorTex(6, 3), 12.5, 17, 0.005, 0.45);
+    var runner = box(3.0, 0.025, 27, mat(0x6e3542, 0.98), 0, 0.018, 1.5); runner.castShadow = false;
+    box(0.1, 0.03, 27, mat(0xb08d4f, 0.5, 0.5), -1.56, 0.02, 1.5).castShadow = false;
+    box(0.1, 0.03, 27, mat(0xb08d4f, 0.5, 0.5), 1.56, 0.02, 1.5).castShadow = false;
 
-    /* ceiling, beams, skylight, light panels */
-    var ceil = box(30.8, 0.25, 39.8, mat(0xf7f4ec, 0.95), 0, 4.73, 0.5);
-    ceil.castShadow = false; ceil.receiveShadow = false;
-    for (var bz = -16; bz <= 18; bz += 5.7) {
-      var beam = box(30.4, 0.34, 0.5, mat(0x8a6a4f, 0.85), 0, 4.43, bz);
-      beam.castShadow = false;
+    /* ceiling with panel grid + light strips */
+    var ceil = new THREE.Mesh(new THREE.PlaneGeometry(40.6, 34.2),
+      new THREE.MeshLambertMaterial({ map: ceilingTex(20, 17) }));
+    ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 4.6, 3.25); scene.add(ceil);
+    var lightMat = new THREE.MeshBasicMaterial({ color: 0xfff6e2 });
+    function lightStrip(x, z, len, alongX) {
+      var p = new THREE.Mesh(new THREE.PlaneGeometry(alongX ? len : 0.55, alongX ? 0.55 : len), lightMat);
+      p.rotation.x = Math.PI / 2; p.position.set(x, 4.57, z); scene.add(p);
+      box(alongX ? len + 0.14 : 0.69, 0.05, alongX ? 0.69 : len + 0.14, STEEL, x, 4.6, z).castShadow = false;
     }
-    var sky2 = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 28),
-      new THREE.MeshStandardMaterial({ color: 0xbfe6f7, emissive: 0x9fd3ee, emissiveIntensity: 0.9, roughness: 0.4 }));
-    sky2.rotation.x = Math.PI / 2; sky2.position.set(0, 4.59, 0); scene.add(sky2);
-    var lightMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3da, emissiveIntensity: 1.5, roughness: 0.4 });
-    function lightPanel(x, z, w, d) {
-      var p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), lightMat);
-      p.rotation.x = Math.PI / 2; p.position.set(x, 4.59, z); scene.add(p);
-      box(w + 0.16, 0.05, d + 0.16, CHROME, x, 4.62, z).castShadow = false;
-    }
-    [-11, -4, 4, 11].forEach(function (z) { lightPanel(-3.4, z, 1.7, 0.8); lightPanel(3.4, z, 1.7, 0.8); });
+    [-11, -4, 3, 10, 16.5].forEach(function (z) { lightStrip(-2.7, z, 4.6, false); lightStrip(2.7, z, 4.6, false); });
     STORES.forEach(function (s) {
-      [-4.5, 0, 4.5].forEach(function (dz) { lightPanel(s.side * 10, s.cz + dz, 3.4, 1.0); });
+      s.gondolas.forEach(function (off) { lightStrip(s.side * (5 + s.back) / 2, s.cz + off, s.back - 6.5, true); });
+      lightStrip(s.side * 6.6, s.cz, s.width - 2.5, false);
     });
-    [-9, 0, 9].forEach(function (x) { lightPanel(x, 17.2, 3.2, 1.0); lightPanel(x, -16.6, 3.2, 1.0); });
+    [-12.5, 12.5].forEach(function (x) { lightStrip(x, 17, 11, true); });
 
-    /* outer walls */
-    solidBox(0.4, 4.6, 39.6, WALL, -15.2, 2.3, 0.5);
-    solidBox(0.4, 4.6, 39.6, WALL, 15.2, 2.3, 0.5);
-    /* north wall with window band */
-    solidBox(30.6, 2.4, 0.4, WALL, 0, 1.2, -19.2);
-    box(30.6, 0.72, 0.4, WALL, 0, 4.24, -19.2);
-    plane(30.4, 1.5, GLASS, 0, 3.15, -19.2, 0);
-    for (var mx = -15; mx <= 15; mx += 3.75) box(0.18, 1.5, 0.18, DARKTEAL, mx, 3.15, -19.2);
-    addCollider(0, -19.2, 30.6, 0.6);
-    /* south glass entrance facade */
-    [-9, 9].forEach(function (x) {
-      solidBox(12, 0.72, 0.4, WALL, x, 0.36, 20.2);
-      plane(12, 2.5, GLASS, x, 1.97, 20.2, Math.PI);
-      [-5.9, -3, 0, 3, 5.9].forEach(function (off) { box(0.16, 2.5, 0.16, DARKTEAL, x + off, 1.97, 20.2); });
-      box(12, 0.16, 0.18, DARKTEAL, x, 3.22, 20.2);
-    });
-    box(30.6, 1.4, 0.4, WALL, 0, 3.9, 20.2);
-    [-1.55, 1.55].forEach(function (x) {
-      plane(2.9, 3.2, GLASS, x, 1.6, 20.2, Math.PI);
-      box(3.0, 0.14, 0.14, CHROME, x, 3.2, 20.2);
-      box(3.0, 0.14, 0.14, CHROME, x, 0.07, 20.2);
-      box(0.14, 3.2, 0.14, CHROME, x + (x < 0 ? -1.45 : 1.45), 1.6, 20.2);
-      var handle = cyl(0.035, 0.035, 1.1, 10, CHROME, x + (x < 0 ? 1.25 : -1.25), 1.45, 20.05);
-    });
-    box(0.16, 3.2, 0.16, CHROME, 0, 1.6, 20.2);
-    addCollider(0, 20.2, 30.6, 0.6);
-    plane(6.4, 1.05, new THREE.MeshBasicMaterial({ map: signTex("ENTRANCE", "#0d3f4a", "#ffd166", "Maple Grand Mall") }),
-      0, 3.9, 19.97, Math.PI);
-    var mat1 = box(6.6, 0.035, 1.7, mat(0x33404d, 0.95), 0, 0.02, 19.0); mat1.castShadow = false;
-
-    /* store partition + end walls (faces seen from atrium / checkout hall) */
+    /* outer + partition walls */
+    solidBox(0.45, 4.6, 34.2, WALLM, -20.2, 2.3, 3.25);
+    solidBox(0.45, 4.6, 34.2, WALLM, 20.2, 2.3, 3.25);
+    solidBox(40.8, 4.6, 0.45, WALLM, 0, 2.3, -13.75);
     [-1, 1].forEach(function (s) {
-      solidBox(10, 4.6, 0.35, WALL, s * 10, 2.3, 0);
-      solidBox(10, 4.6, 0.35, WALL, s * 10, 2.3, -14);
-      solidBox(10, 4.6, 0.35, WALL, s * 10, 2.3, 14);
-      box(10, 0.5, 0.42, TEAL, s * 10, 4.35, 14);
-      box(10, 0.5, 0.42, TEAL, s * 10, 4.35, -14);
+      solidBox(15, 4.6, 0.4, WALLM, s * 12.5, 2.3, 1.5);
+      solidBox(15, 4.6, 0.4, WALLM, s * 12.5, 2.3, 3.0);
+      solidBox(15, 4.6, 0.4, WALLM, s * 12.5, 2.3, 14.0);
+      solidBox(0.4, 4.6, 1.5, WALLM, s * 5, 2.3, 2.25);
+      /* test-store back partition (storage behind) */
+      solidBox(0.4, 4.6, 11, WALLM, s * 15.7, 2.3, 8.5);
     });
-    poster("BIG SALE", "Up to 50% off", "#c2185b", -10, 2.2, 14.22, 0);
-    poster("FRESH FOOD", "Now open", "#1e8a4c", 10, 2.2, 14.22, 0);
-    poster("NEW TECH", "Phones & laptops", "#2456c8", -10, 2.2, -14.22, Math.PI);
-    poster("KIDS TOYS", "Fun for everyone", "#e86a10", 10, 2.2, -14.22, Math.PI);
-    poster("FASHION", "New this week", "#87103f", -14.95, 2.2, 17, Math.PI / 2);
-    poster("MAPLE MALL", "Open every day", "#146b7a", 14.95, 2.2, 17, -Math.PI / 2);
-    poster("THANK YOU", "Come again soon", "#146b7a", -14.95, 2.2, -16.5, Math.PI / 2);
-    poster("CHECKOUT", "Cashier this way", "#c2185b", 14.95, 2.2, -16.5, -Math.PI / 2);
+    /* south glass entrance facade */
+    [-12.5, 12.5].forEach(function (x) {
+      solidBox(15, 0.7, 0.4, WALLM, x, 0.35, 20.2);
+      plane(15, 2.55, GLASS, x, 1.98, 20.2, Math.PI);
+      for (var off = -7.5; off <= 7.5; off += 3) box(0.16, 2.55, 0.16, DARKM, x + off, 1.98, 20.2);
+      box(15, 0.16, 0.18, DARKM, x, 3.3, 20.2);
+      addCollider(x, 20.2, 15, 0.55);
+    });
+    box(40.8, 1.25, 0.45, WALLM, 0, 3.98, 20.2);
+    [-1.6, 1.6].forEach(function (x) {
+      plane(3.0, 3.35, GLASS, x, 1.68, 20.2, Math.PI);
+      box(3.1, 0.14, 0.14, CHROME, x, 3.35, 20.2);
+      box(3.1, 0.14, 0.14, CHROME, x, 0.07, 20.2);
+      cyl(0.032, 0.032, 1.05, 10, CHROME, x + (x < 0 ? 1.28 : -1.28), 1.5, 20.02);
+    });
+    box(0.16, 3.35, 0.16, CHROME, 0, 1.68, 20.2);
+    addCollider(0, 20.2, 7, 0.55);
+    plane(7.2, 1.05, new THREE.MeshBasicMaterial({ map: signTex("ENTRANCE", "#232b32", "#e8b34b", "Maple Grand Mall") }),
+      0, 3.98, 19.95, Math.PI);
+    box(7, 0.035, 1.8, mat(0x3a4048, 0.98), 0, 0.02, 19.05).castShadow = false;
 
-    /* corridor centre planter islands with benches */
-    [10, -10].forEach(function (z) {
-      solidBox(1.9, 0.68, 4.3, TEAL, 0, 0.34, z);
-      box(1.95, 0.08, 4.35, mat(0x4a3520, 1), 0, 0.70, z);
-      box(0.5, 0.13, 3.6, mat(0x7a5138, 0.9), -1.28, 0.54, z);
-      box(0.5, 0.13, 3.6, mat(0x7a5138, 0.9), 1.28, 0.54, z);
-      box(0.5, 0.48, 0.5, DARK, -1.32, 0.24, z - 1.4); box(0.5, 0.48, 0.5, DARK, -1.32, 0.24, z + 1.4);
-      box(0.5, 0.48, 0.5, DARK, 1.32, 0.24, z - 1.4); box(0.5, 0.48, 0.5, DARK, 1.32, 0.24, z + 1.4);
-      addCollider(0, z, 3.3, 4.5);
-      [-1.5, 0, 1.5].forEach(function (dz, i) {
-        cyl(0.05, 0.08, 0.62, 8, mat(0x7a5138, 0.95), 0, 1.05, z + dz);
-        sphere(0.42, mat([0x2e9e6b, 0x37b67e, 0x27855a][i], 0.95), 0, 1.62, z + dz);
-        sphere(0.30, mat(0x37b67e, 0.95), -0.38, 1.42, z + dz + 0.18);
-        sphere(0.30, mat(0x2e9e6b, 0.95), 0.38, 1.46, z + dz - 0.18);
+    /* corridor end + atrium dressing */
+    poster("FRESH FOOD", "120 items inside", "#2e6b4f", -2.6, 2.25, -13.48, 0, 2.3, 3.0);
+    poster("FUTURE TECH", "120 items inside", "#2f4a67", 2.6, 2.25, -13.48, 0, 2.3, 3.0);
+    hangingSign("STORES", "Fresh Food  •  Future Tech  •  Pharmacy  •  Body Care", "#232b32", "#ffffff", 0, 11.5, 0, 5.6, 3.7);
+    hangingSign("FRESH FOOD  •  FUTURE TECH", "Walk in — cashier inside each store", "#232b32", "#e8b34b", 0, -1.5, 0, 5.6, 3.7);
+    bench(-4.25, -11.5, Math.PI / 2); bench(4.25, -11.5, -Math.PI / 2);
+    bench(-4.25, 6.5, Math.PI / 2); bench(4.25, 6.5, -Math.PI / 2);
+    planter(-4.2, -12.6, 0.95); planter(4.2, -12.6, 0.95);
+    planter(-4.2, 15.2, 1.0); planter(4.2, 15.2, 1.0);
+    planter(-17.5, 18.8, 1.05); planter(17.5, 18.8, 1.05);
+    [[-11, 17], [11, 17], [-16, 15.6], [16, 15.6]].forEach(function (p) {
+      cyl(0.85, 0.85, 0.07, 26, WHITEM, p[0], 0.78, p[1]);
+      cyl(0.07, 0.07, 0.76, 12, CHROME, p[0], 0.39, p[1]);
+      cyl(0.36, 0.4, 0.05, 18, CHROME, p[0], 0.03, p[1]);
+      [[-1.25,0],[1.25,0],[0,-1.25],[0,1.25]].forEach(function (q) {
+        box(0.54, 0.08, 0.54, TEALM, p[0] + q[0], 0.5, p[1] + q[1]).castShadow = false;
+        box(0.48, 0.5, 0.48, DARKM, p[0] + q[0], 0.25, p[1] + q[1]).castShadow = false;
       });
+      addCollider(p[0], p[1], 2.7, 2.7);
     });
-    bench(-4.35, 0, Math.PI / 2); bench(4.35, 0, -Math.PI / 2);
-    planter(-4.3, -13.2, 0.9); planter(4.3, 13.2, 0.9);
-    [[-4.4, -0.2], [4.4, 0.2]].forEach(function (p) {
-      cyl(0.32, 0.27, 0.85, 16, DARKTEAL, p[0], 0.43, p[1]);
-      addCollider(p[0], p[1], 0.66, 0.66);
-    });
-
-    /* hanging direction signs */
-    hangingSign("STORES AHEAD", "Cashier at the far end", "#14304d", "#ffffff", 0, 8.6, 0, 4.2, 3.72);
-    hangingSign("CASHIER AHEAD", "Pay here when your buggy is ready", "#c2185b", "#ffffff", 0, -8.6, 0, 4.2, 3.72);
-
-    /* directory kiosk + atrium seating */
-    var kiosk = new THREE.Group(); kiosk.position.set(5.4, 0, 16.9); kiosk.rotation.y = -0.5; scene.add(kiosk);
-    box(1.5, 2.25, 0.38, DARKTEAL, 0, 1.13, 0, kiosk);
-    var mapTex = canvasTex(512, 640, function (g, w, h) {
-      g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h);
-      g.fillStyle = "#14304d"; g.textAlign = "center";
-      g.font = "900 52px 'Avenir Next','Segoe UI',sans-serif";
-      g.fillText("DIRECTORY", w / 2, 62);
-      var rows = [["Fresh Food", "#1e8a4c"], ["Future Tech", "#2456c8"], ["Kids Toys", "#e86a10"],
-                  ["Fashion", "#c2185b"], ["Cashier", "#87103f"], ["Entrance", "#146b7a"]];
+    /* directory kiosk */
+    var kiosk = new THREE.Group(); kiosk.position.set(4.15, 0, 17.6); kiosk.rotation.y = -0.45; scene.add(kiosk);
+    box(1.35, 2.2, 0.34, DARKM, 0, 1.1, 0, kiosk);
+    var mapTex = canvasTex(512, 700, function (g, w, h) {
+      g.fillStyle = "#f4f1ea"; g.fillRect(0, 0, w, h);
+      g.fillStyle = "#232b32"; g.textAlign = "center"; g.font = "800 54px 'Avenir Next','Segoe UI',sans-serif";
+      g.fillText("DIRECTORY", w / 2, 66);
+      var rows = [["Fresh Food","120 items","#2e6b4f"],["Future Tech","120 items","#2f4a67"],
+                  ["Pharmacy","test store","#2a7a7a"],["Body Care","test store","#7a5a44"],["Entrance","","#232b32"]];
       rows.forEach(function (r, i) {
-        g.fillStyle = r[1]; g.fillRect(36, 105 + i * 82, 54, 54);
-        g.fillStyle = "#14304d"; g.textAlign = "left";
-        g.font = "800 44px 'Avenir Next','Segoe UI',sans-serif";
-        g.fillText(r[0], 112, 148 + i * 82);
+        g.fillStyle = r[2]; g.fillRect(34, 108 + i * 112, 56, 72);
+        g.fillStyle = "#232b32"; g.textAlign = "left"; g.font = "800 46px 'Avenir Next','Segoe UI',sans-serif";
+        g.fillText(r[0], 116, 150 + i * 112);
+        g.font = "600 36px 'Avenir Next','Segoe UI',sans-serif"; g.fillStyle = "#5a646e";
+        g.fillText(r[1], 116, 192 + i * 112);
       });
     });
-    plane(1.3, 1.62, new THREE.MeshBasicMaterial({ map: mapTex }), 0, 1.28, 0.20, 0, kiosk);
-    addCollider(5.4, 16.9, 1.6, 1.0);
-    tableSet(-9.5, 17.3); tableSet(10.5, 17.5); tableSet(-11.5, -16.8); tableSet(11.5, -16.8);
-    planter(-6.5, 18.6, 1.05); planter(6.5, 18.6, 1.05);
-    planter(-13.6, 15.2, 0.95); planter(13.6, 15.2, 0.95);
-    bench(-8, 14.9, 0); bench(8, 14.9, 0);
-  }
-
-  function buildCheckout() {
-    /* main open lane */
-    solidBox(5.6, 1.02, 1.15, mat(0x87103f, 0.65), 0, 0.51, -16.6);
-    box(5.85, 0.09, 1.34, WHITE, 0, 1.06, -16.6);
-    box(2.7, 0.07, 0.88, DARK, -1.15, 1.13, -16.6);
-    for (var i = 0; i < 7; i++) box(0.06, 0.03, 0.88, CHROME, -2.35 + i * 0.4, 1.17, -16.6);
-    plane(3.6, 0.62, new THREE.MeshBasicMaterial({ map: signTex("CHECKOUT", "#c2185b", "#ffffff") }), 0, 0.58, -16.01, 0);
-    /* register + screen + card reader + bags */
-    box(0.55, 0.42, 0.5, DARK, 1.65, 1.32, -16.85);
-    var scrTex = canvasTex(512, 340, function (g, w, h) {
-      g.fillStyle = "#0d2c47"; g.fillRect(0, 0, w, h);
-      g.fillStyle = "#8be9c9"; g.textAlign = "center";
-      g.font = "900 64px 'Avenir Next','Segoe UI',sans-serif";
-      g.fillText("CHECKOUT", w / 2, 105);
-      g.fillStyle = "#ffffff"; g.font = "800 52px 'Avenir Next','Segoe UI',sans-serif";
-      g.fillText("Maya is ready", w / 2, 195);
-      g.fillStyle = "#ffd166"; g.font = "900 58px 'Avenir Next','Segoe UI',sans-serif";
-      g.fillText("Tap CHECKOUT", w / 2, 285);
-    });
-    var scr = plane(0.92, 0.62, new THREE.MeshBasicMaterial({ map: scrTex }), 1.65, 1.82, -16.62, 0);
-    scr.rotation.x = -0.12;
-    box(1.0, 0.70, 0.06, DARK, 1.65, 1.82, -16.68).rotation.x = -0.12;
-    cyl(0.04, 0.04, 0.4, 10, CHROME, 1.65, 1.35, -16.68);
-    var reader = box(0.24, 0.34, 0.10, DARK, 2.5, 1.28, -16.35); reader.rotation.x = -0.5;
-    labelPlane(0.17, 0.20, 0x37b6e8, 2.5, 1.33, -16.29, scene).rotation.x = -0.5;
-    [-2.45, -2.05].forEach(function (x) {
-      box(0.34, 0.5, 0.26, mat(0xd9b98a, 0.9), x, 1.36, -16.95);
-      box(0.36, 0.08, 0.28, mat(0xb98a5e, 0.9), x, 1.63, -16.95);
-    });
-    hangingSign("CHECKOUT", "Cashier: Maya", "#c2185b", "#ffffff", 0, -16.6, 0, 5.6, 3.72);
-    /* queue posts + ropes, centre lane open */
-    [-2.0, 2.0].forEach(function (x) {
-      [-15.1, -13.9].forEach(function (z) {
-        cyl(0.05, 0.05, 0.95, 12, CHROME, x, 0.48, z);
-        sphere(0.085, GOLD, x, 1.0, z);
-        cyl(0.20, 0.24, 0.06, 16, CHROME, x, 0.03, z);
-        addCollider(x, z, 0.3, 0.3);
-      });
-      var rope = cyl(0.035, 0.035, 1.2, 8, mat(0xc2185b, 0.8), x, 0.88, -14.5);
-      rope.rotation.x = Math.PI / 2;
-    });
-    /* closed side lanes */
-    [-8.6, 8.6].forEach(function (x, i) {
-      solidBox(4.6, 1.02, 1.1, mat(0x5a6b7a, 0.7), x, 0.51, -16.6);
-      box(4.8, 0.09, 1.28, mat(0xd8dee4, 0.6), x, 1.06, -16.6);
-      box(0.55, 0.42, 0.5, DARK, x + 1.2, 1.32, -16.85);
-      plane(2.6, 0.55, new THREE.MeshBasicMaterial({
-        map: signTex("LANE " + (i === 0 ? "1" : "3") + " CLOSED", "#33404d", "#ffffff") }), x, 0.58, -16.03, 0);
-    });
-    /* staff doors on north wall */
-    [-5.6, 5.6].forEach(function (x) {
-      box(1.15, 2.5, 0.10, TEAL, x, 1.25, -18.95);
-      sphere(0.055, GOLD, x + 0.42, 1.25, -18.86);
-      plane(1.0, 0.34, new THREE.MeshBasicMaterial({ map: signTex("STAFF ONLY", "#ffffff", "#14304d") }), x, 2.05, -18.89, 0);
-    });
-    /* cashier + greeter + shoppers */
-    makePerson({ name: "Maya", role: "Cashier", x: 0.85, z: -17.9, ry: 0,
-      shirt: 0xffffff, apron: 0xc2185b, skin: 0xc68642, hair: 0x241611, pants: 0x2b2b3a, longHair: true,
-      tagBg: "#c2185b", store: "Cashier",
-      greeting: "Hello! Put your buggy here and tap CHECKOUT to pay." });
-    makePerson({ name: "Noah", role: "Greeter", x: -4.7, z: 17.3, ry: 0.5,
-      shirt: 0xffffff, apron: 0x146b7a, skin: 0xf1c27d, hair: 0x3a2a1a, pants: 0x33404d,
-      tagBg: "#146b7a", store: "Entrance",
-      greeting: "Welcome to Maple Grand Mall! Stores are ahead, cashier at the far end." });
-    var shopper1 = makePerson({ name: "Guest", role: "Shopper", x: 3.1, z: -6, ry: 0, walker: true, walkDir: 1, speed: 0.8,
-      shirt: 0x4361ee, skin: 0x8d5524, hair: 0x14100c, pants: 0x39424e, tagBg: "#5a6b7a",
-      greeting: "Excuse me, just doing my shopping!" });
-    var shopper2 = makePerson({ name: "Guest", role: "Shopper", x: -3.1, z: 6, ry: Math.PI, walker: true, walkDir: -1, speed: 0.7,
-      shirt: 0xf4a261, skin: 0xf1c27d, hair: 0x6b3a1e, pants: 0x2b4c9b, longHair: true, tagBg: "#5a6b7a",
-      greeting: "Hi! The Fresh Food store is my favourite." });
-    [shopper1, shopper2].forEach(function (sh) {
-      box(0.36, 0.28, 0.26, mat(0x2456c8, 0.7), 0, -0.82, 0.12, sh.armR);
-      box(0.38, 0.06, 0.28, mat(0xffd166, 0.7), 0, -0.66, 0.12, sh.armR);
-    });
-  }
-
-  function buildOutside() {
-    function ground(w, d, color, x, z) {
-      var m = new THREE.Mesh(new THREE.PlaneGeometry(w, d),
-        new THREE.MeshStandardMaterial({ color: color, roughness: 1 }));
-      m.rotation.x = -Math.PI / 2; m.position.set(x, -0.03, z);
-      m.receiveShadow = true; scene.add(m);
-    }
-    ground(90, 38, 0x9db98a, 0, 39);
-    ground(90, 34, 0x9db98a, 0, -36);
-    ground(60, 7, 0x4a4f57, 0, 31);
-    ground(16, 11, 0xcac2b2, 0, 25.5);
-    function tree(x, z, s) {
-      cyl(0.14 * s, 0.22 * s, 2.2 * s, 10, mat(0x7a5138, 0.95), x, 1.1 * s, z).castShadow = false;
-      sphere(1.25 * s, mat(0x2e9e6b, 0.95), x, 3.1 * s, z).castShadow = false;
-      sphere(0.9 * s, mat(0x37b67e, 0.95), x - 0.8 * s, 2.5 * s, z + 0.3).castShadow = false;
-      sphere(0.95 * s, mat(0x27855a, 0.95), x + 0.85 * s, 2.6 * s, z - 0.25).castShadow = false;
-    }
-    [[-9, 26], [9, 26], [-15, 29], [15, 29], [-11, -27], [11, -27], [-18, -30], [18, -30], [0, -30]]
-      .forEach(function (p) { tree(p[0], p[1], 1.25); });
-    [[-24, 52, 14, 0xb8c4d4], [-8, 56, 20, 0xd4c4b8], [9, 54, 16, 0xb8d4c4], [25, 52, 12, 0xd4b8c4],
-     [-20, -48, 16, 0xc4d4e4], [0, -52, 22, 0xdcd0c0], [21, -48, 14, 0xc8dcc8]].forEach(function (b) {
-      var m = box(11, b[2], 9, mat(b[3], 0.95), b[0], b[2] / 2, b[1]);
-      m.castShadow = false;
-    });
-    var sunBall = new THREE.Mesh(new THREE.SphereGeometry(4.5, 24, 18),
-      new THREE.MeshBasicMaterial({ color: 0xffedb5, fog: false }));
-    sunBall.position.set(38, 34, 78); scene.add(sunBall);
-    [[-26, 30, 66], [18, 36, 72], [-14, 33, -70], [28, 30, -66]].forEach(function (p) {
-      var cloud = new THREE.Group(); cloud.position.set(p[0], p[1], p[2]); scene.add(cloud);
-      var cm = mat(0xffffff, 1);
-      [[0, 0, 0, 4.2], [-4, -0.6, 0, 3], [4, -0.5, 0, 3.4], [1, 1.2, 0, 3]].forEach(function (s) {
-        var puff = sphere(s[3], cm, s[0], s[1], s[2], cloud);
-        puff.scale.y = 0.55; puff.castShadow = false;
-      });
-    });
+    plane(1.16, 1.58, new THREE.MeshBasicMaterial({ map: mapTex }), 0, 1.24, 0.185, 0, kiosk);
+    addCollider(4.15, 17.6, 1.5, 1.0);
+    makePerson({ name: "Noah", role: "Greeter", x: -3.4, z: 17.4, ry: 0.45, shirt: 0xe8e4da, apron: 0x2f5f63,
+      skin: 0xe8b98d, hair: 0x3a2a1a, tagBg: "#2f5f63", store: "Entrance", collide: true,
+      greeting: "Welcome! Fresh Food and Future Tech are ahead. Pharmacy and Body Care are test stores." });
   }
 
   /* ================= stores ================= */
   var grabbables = [];
-  var SHELF_X = [7.8, 10.8, 13.6];
-  var BOARD_Y = [0.28, 0.88, 1.48];
-  var TAGLINES = { "Fresh Food": "Groceries & fresh bread", "Kids Toys": "Toys, games & teddies",
-                   "Future Tech": "Phones, laptops & audio", "Fashion": "Clothes, shoes & bags" };
-  var FEATURE = { "Fresh Food": "FRESH TODAY", "Kids Toys": "BALL PIT FUN",
-                  "Future Tech": "TRY IT HERE", "Fashion": "NEW CLOTHES" };
+  var TAG_PLACEHOLDER = new THREE.MeshBasicMaterial({ color: 0xfbfaf6 });
+  var BOARD_Y = [0.32, 0.92, 1.52];
+  var SHAPE_SIZE = {
+    box: [0.88, 0.5, 0.36], carton: [0.62, 0.56, 0.42], bag: [0.78, 0.52, 0.3],
+    crate: [0.95, 0.42, 0.5], slab: [0.72, 0.54, 0.15],
+    bottle: [0.48, 0.58, 0.48], jar: [0.52, 0.48, 0.52], can: [0.52, 0.44, 0.52],
+    tub: [0.68, 0.42, 0.68], cyl: [0.6, 0.5, 0.6]
+  };
+  var CYL_SHAPES = { bottle: 1, jar: 1, can: 1, tub: 1, cyl: 1 };
 
-  function priceTagTex(prod) {
-    return canvasTex(512, 256, function (g, w, h) {
-      g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h);
-      g.strokeStyle = "#14304d"; g.lineWidth = 12; g.strokeRect(8, 8, w - 16, h - 16);
-      g.fillStyle = "#14304d"; g.textAlign = "center";
-      fitFont(g, prod.name, w - 56, 74, "900");
-      g.fillText(prod.name, w / 2, 88);
-      g.fillStyle = "#c21807";
-      fitFont(g, money(prod.price), w - 56, 104, "900");
-      g.fillText(money(prod.price), w / 2, 205);
+  function buildCheckoutCounter(store) {
+    var s = store.side, cz = store.cz;
+    var cx = s * 6.9, czz = cz + store.width / 2 - 1.65;
+    store.checkout = { x: cx, z: czz, spotX: cx, spotZ: czz - 2.35 };
+    var accentM = mat(store.accent, 0.68), darkM = mat(store.dark, 0.68);
+    solidBox(2.9, 1.0, 1.05, WOODM, cx, 0.5, czz);
+    box(3.05, 0.08, 1.2, mat(0xd8d2c6, 0.4), cx, 1.04, czz);
+    box(1.7, 0.05, 0.78, mat(0x24282e, 0.55), cx - 0.45, 1.1, czz);
+    for (var i = 0; i < 6; i++) box(0.05, 0.025, 0.78, STEEL, cx - 1.15 + i * 0.28, 1.135, czz).castShadow = false;
+    plane(2.3, 0.52, new THREE.MeshBasicMaterial({ map: signTex("CHECKOUT", hex(store.dark), "#ffffff") }),
+      cx, 0.56, czz - 0.545, Math.PI);
+    /* till + screen facing the customer + card reader + bags */
+    box(0.52, 0.4, 0.48, DARKM, cx + 1.0, 1.28, czz + 0.18);
+    var scrTex = canvasTex(512, 340, function (g, w, h) {
+      g.fillStyle = "#1d2a33"; g.fillRect(0, 0, w, h);
+      g.textAlign = "center"; g.fillStyle = "#9fd8b4";
+      g.font = "800 58px 'Avenir Next','Segoe UI',sans-serif"; g.fillText(store.name.toUpperCase(), w / 2, 92);
+      g.fillStyle = "#ffffff"; g.font = "700 52px 'Avenir Next','Segoe UI',sans-serif";
+      g.fillText(store.cashier.name + " is ready", w / 2, 180);
+      g.fillStyle = "#e8b34b"; g.font = "900 54px 'Avenir Next','Segoe UI',sans-serif";
+      g.fillText("TEST — NO PAYMENT", w / 2, 278);
     });
-  }
-
-  function buildShelf(store, shelfIdx, slots) {
-    var s = store.side, cz = store.cz, shelfX = s * SHELF_X[shelfIdx];
-    var frame = mat(0xe8ecf0, 0.6), accentM = mat(store.accent, 0.6), darkM = mat(store.dark, 0.65);
-    [-4.32, 4.32].forEach(function (dz) { box(0.92, 2.08, 0.09, darkM, shelfX, 1.04, cz + dz); });
-    box(0.10, 2.08, 8.6, mat(0xdfe6ec, 0.75), shelfX, 1.04, cz).castShadow = false;
-    box(0.86, 0.26, 8.6, darkM, shelfX, 0.13, cz).castShadow = false;
-    BOARD_Y.concat([2.08]).forEach(function (by, i) {
-      var board = box(0.94, 0.07, 8.65, i === 3 ? accentM : frame, shelfX, by, cz);
-      if (i < 3) board.castShadow = false;
+    var scr = plane(0.9, 0.6, new THREE.MeshBasicMaterial({ map: scrTex }), cx + 1.0, 1.78, czz - 0.02, Math.PI);
+    scr.rotation.x = 0.1;
+    box(0.98, 0.68, 0.05, DARKM, cx + 1.0, 1.78, czz + 0.04).rotation.x = 0.1;
+    cyl(0.035, 0.035, 0.38, 10, CHROME, cx + 1.0, 1.32, czz + 0.04);
+    var reader = box(0.22, 0.32, 0.09, DARKM, cx + 1.45, 1.24, czz - 0.32); reader.rotation.x = 0.5;
+    plane(0.16, 0.19, new THREE.MeshStandardMaterial({ color: 0x7fb8c9, emissive: 0x2a5a6e, emissiveIntensity: 0.7, roughness: 0.35 }),
+      cx + 1.45, 1.29, czz - 0.375, Math.PI).rotation.x = 0.5;
+    [-1.28, -0.92].forEach(function (off) {
+      box(0.32, 0.48, 0.24, mat(0xc9a876, 0.92), cx + off, 1.32, czz + 0.34);
+      box(0.34, 0.07, 0.26, mat(0xa87f57, 0.92), cx + off, 1.58, czz + 0.34);
     });
-    addCollider(shelfX, cz, 1.02, 8.75);
-    /* aisle signs hanging at both ends */
-    [-1, 1].forEach(function (end) {
-      var z = cz + end * 4.45;
-      plane(1.5, 0.5, new THREE.MeshBasicMaterial({
-        map: signTex(store.aisles[shelfIdx], hex(store.accent), "#ffffff") }),
-        shelfX, 2.55, z, end < 0 ? Math.PI : 0);
-      box(1.56, 0.56, 0.05, DARK, shelfX, 2.55, z - end * 0.04);
-      cyl(0.02, 0.02, 1.75, 8, CHROME, shelfX - 0.55, 3.68, z);
-      cyl(0.02, 0.02, 1.75, 8, CHROME, shelfX + 0.55, 3.68, z);
-    });
-    /* stocked shelves: decorative items, skipping grabbable slots */
-    [-1, 1].forEach(function (face) {
-      BOARD_Y.forEach(function (by, level) {
-        for (var dz = -3.9; dz <= 3.9; dz += 0.70 + rnd() * 0.20) {
-          var blocked = slots.some(function (sl) {
-            return sl.shelf === shelfIdx && sl.face === face && sl.level === level && Math.abs(sl.dz - dz) < 0.85;
-          });
-          if (blocked || rnd() < 0.07) continue;
-          var x = shelfX + face * 0.24, z = cz + dz, color = pick(store.palette);
-          if (store.name === "Fashion") {
-            decorBox(x, by + 0.16, z, 0.38, 0.25, 0.56, color, 0);
-            if (rnd() < 0.6) decorBox(x, by + 0.40, z, 0.34, 0.20, 0.50, pick(store.palette), 0);
-          } else if (store.name === "Kids Toys" && rnd() < 0.28) {
-            decorSphere(x, by + 0.24, z, 0.20, color);
-          } else if ((store.name === "Fresh Food" && rnd() < 0.42) ||
-                     (store.name === "Future Tech" && rnd() < 0.18)) {
-            var ch = 0.34 + rnd() * 0.16;
-            decorCyl(x, by + 0.035 + ch / 2, z, 0.11 + rnd() * 0.04, ch, color);
-          } else {
-            var bh = 0.36 + rnd() * 0.16;
-            decorBox(x, by + 0.035 + bh / 2, z, 0.34, bh, 0.48 + rnd() * 0.14, color, 0);
-          }
-        }
-      });
-    });
-    /* storage boxes on top */
-    for (var dz2 = -3.6; dz2 <= 3.6; dz2 += 1.35) {
-      if (rnd() < 0.18) continue;
-      decorBox(shelfX, 2.36, cz + dz2, 0.62, 0.5, 1.05, rnd() < 0.5 ? 0xc9a876 : pick(store.palette), 0);
-    }
+    box(0.5, 0.34, 0.36, accentM, cx - 0.45, 1.3, czz + 0.05);
+    hangingSign("CHECKOUT", "Cashier: " + store.cashier.name + "  •  TEST — no real payment",
+      hex(store.dark), "#ffffff", cx, czz, Math.PI, 3.6, 3.35);
+    makePerson({ name: store.cashier.name, role: "Cashier • " + store.name,
+      x: cx + 0.55, z: czz + 1.02, ry: Math.PI, shirt: store.cashier.shirt, apron: store.accent,
+      skin: store.cashier.skin, hair: store.cashier.hair, longHair: store.cashier.longHair,
+      tagBg: hex(store.dark), store: store.name, storeKey: store.key,
+      greeting: "Hello! I am " + store.cashier.name + ", your cashier here in " + store.name + ". Tap CHECKOUT to pay. Test only, no real payment." });
   }
 
   function buildStore(store) {
-    var s = store.side, cz = store.cz;
-    var accentM = mat(store.accent, 0.6), darkM = mat(store.dark, 0.65), tintM = mat(store.tint, 0.9);
-    /* floor */
+    var s = store.side, cz = store.cz, half = store.width / 2;
+    var accentM = mat(store.accent, 0.66), darkM = mat(store.dark, 0.68);
+    var depth = store.back - 5, midX = s * (5 + store.back) / 2;
     var floorTexture =
-      store.name === "Fashion" ? woodTex(5, 7) :
-      store.name === "Fresh Food" ? tileTex("#eef6ee", "#bfe0c8", 10, 14) :
-      store.name === "Future Tech" ? tileTex("#e6ebf5", "#b9c8e2", 10, 14) :
-      tileTex("#fff6e6", "#f2d8ae", 10, 14);
-    floorPlane(10, 14, floorTexture, s * 10, cz, 0.012);
-    /* tinted interior walls + big sign on back wall */
-    plane(14, 4.6, tintM, s * 14.94, 2.3, cz, -s * Math.PI / 2);
-    plane(10, 4.6, tintM, s * 10, 2.3, cz - 6.80, 0);
-    plane(10, 4.6, tintM, s * 10, 2.3, cz + 6.80, Math.PI);
-    plane(7.6, 1.35, new THREE.MeshBasicMaterial({
-      map: signTex(store.name.toUpperCase(), hex(store.dark), "#ffffff", TAGLINES[store.name]) }),
-      s * 14.88, 3.72, cz, -s * Math.PI / 2);
-    box(10, 0.42, 0.08, accentM, s * 10, 4.32, cz - 6.78);
-    box(10, 0.42, 0.08, accentM, s * 10, 4.32, cz + 6.78);
+      store.floor === "grocery" ? tileFloorTex("#e3e6dd", "#ccd4c6", "#8a9484", 8, 8) :
+      store.floor === "tech" ? concreteTex(8, 8) :
+      store.floor === "pharmacy" ? tileFloorTex("#e6ebe8", "#cfdbd6", "#8fa39c", 6, 6) :
+      woodFloorTex(6, 6);
+    floorPlane(depth, store.width, floorTexture, midX, cz, 0.012, store.floor === "bodycare" ? 0.5 : 0.26);
+    /* interior walls */
+    var tint = new THREE.MeshLambertMaterial({ color: store.floor === "tech" ? 0xd6dbe0 : 0xe6dfd2 });
+    plane(store.width, 4.6, tint, s * (store.back - 0.06), 2.3, cz, -s * Math.PI / 2);
+    plane(depth, 4.6, tint, midX, 2.3, cz - half + 0.06, 0);
+    plane(depth, 4.6, tint, midX, 2.3, cz + half - 0.06, Math.PI);
+    box(depth, 0.34, 0.09, accentM, midX, 4.28, cz - half + 0.1);
+    box(depth, 0.34, 0.09, accentM, midX, 4.28, cz + half - 0.1);
+    plane(Math.min(9.5, store.width - 1.5), 1.25, new THREE.MeshBasicMaterial({
+      map: signTex(store.name.toUpperCase(), hex(store.dark), "#ffffff", store.tagline) }),
+      s * (store.back - 0.14), 3.62, cz, -s * Math.PI / 2);
 
-    /* ---- storefront on the corridor: open entrance + glass windows ---- */
-    [cz - 6.7, cz - 2.2, cz + 2.2, cz + 6.7].forEach(function (z) {
-      solidBox(0.5, 4.6, 0.6, darkM, s * 5, 2.3, z);
+    /* storefront: open entrance + glass windows + header sign */
+    box(0.42, 1.3, store.width, darkM, s * 5, 3.95, cz);
+    plane(store.width - 1.2, 1.18, new THREE.MeshBasicMaterial({
+      map: signTex(store.name.toUpperCase(), hex(store.dark), "#ffffff", store.tagline) }),
+      s * 4.76, 3.95, cz, -s * Math.PI / 2);
+    [cz - half, cz - 1.9, cz + 1.9, cz + half].forEach(function (z) { solidBox(0.5, 3.3, 0.55, darkM, s * 5, 1.65, z); });
+    [[cz - half + 0.28, cz - 2.18], [cz + 2.18, cz + half - 0.28]].forEach(function (seg) {
+      var len = seg[1] - seg[0], zc = (seg[0] + seg[1]) / 2;
+      solidBox(0.36, 0.82, len, tint, s * 5, 0.41, zc);
+      box(0.44, 0.09, len + 0.08, darkM, s * 5, 0.87, zc);
+      plane(len, 2.28, GLASS, s * 5, 2.06, zc, -s * Math.PI / 2);
+      box(0.42, 0.15, len + 0.08, darkM, s * 5, 3.24, zc);
+      for (var mz = seg[0] + len / 3; mz < seg[1] - 0.2; mz += len / 3) box(0.13, 2.28, 0.13, darkM, s * 5, 2.06, mz);
+      addCollider(s * 5, zc, 0.45, len);
     });
-    box(0.42, 1.28, 14, accentM, s * 5, 3.96, cz);
-    plane(11.4, 1.18, new THREE.MeshBasicMaterial({
-      map: signTex(store.name.toUpperCase(), hex(store.dark), "#ffffff", TAGLINES[store.name]) }),
-      s * 5 - s * 0.24, 3.96, cz, -s * Math.PI / 2);
-    [cz - 4.35, cz + 4.35].forEach(function (zc) {
-      solidBox(0.38, 0.85, 3.9, tintM, s * 5, 0.425, zc);
-      box(0.46, 0.10, 4.0, darkM, s * 5, 0.90, zc);
-      plane(3.9, 2.32, GLASS, s * 5, 2.11, zc, -s * Math.PI / 2);
-      box(0.44, 0.16, 4.0, darkM, s * 5, 3.30, zc);
-      [zc - 1.3, zc, zc + 1.3].forEach(function (z) { box(0.14, 2.32, 0.14, darkM, s * 5, 2.11, z); });
-      addCollider(s * 5, zc, 0.45, 3.95);
+    [cz - 1.62, cz + 1.62].forEach(function (z) {
+      plane(0.55, 3.05, GLASS, s * 5.16, 1.55, z, -s * Math.PI / 2);
+      box(0.09, 3.1, 0.09, CHROME, s * 5.16, 1.55, z + (z < cz ? 0.28 : -0.28));
     });
-    /* parked sliding-door glass at the sides of the open entrance */
-    [cz - 1.92, cz + 1.92].forEach(function (z) {
-      plane(0.85, 3.1, GLASS, s * 5.14, 1.58, z, -s * Math.PI / 2);
-      box(0.10, 3.15, 0.10, CHROME, s * 5.14, 1.58, z + (z < cz ? 0.42 : -0.42));
+    box(1.9, 0.035, 3.7, mat(0x3a4048, 0.98), s * 5.95, 0.03, cz).castShadow = false;
+    plane(1.05, 0.46, new THREE.MeshBasicMaterial({ map: signTex("OPEN", "#2e6b4f", "#ffffff") }),
+      s * 4.78, 2.5, cz + half - 1.6, -s * Math.PI / 2);
+    /* security gates at the entrance */
+    [cz - 1.78, cz + 1.78].forEach(function (z) {
+      box(0.16, 1.5, 0.42, mat(0xd8dce0, 0.5, 0.3), s * 6.05, 0.75, z);
+      box(0.18, 0.09, 0.44, accentM, s * 6.05, 1.54, z);
+      addCollider(s * 6.05, z, 0.3, 0.55);
     });
-    var entryMat = box(1.8, 0.035, 3.7, mat(0x33404d, 0.95), s * 5.95, 0.03, cz);
-    entryMat.castShadow = false;
-    plane(1.15, 0.5, new THREE.MeshBasicMaterial({ map: signTex("OPEN", "#0b6e4f", "#ffffff") }),
-      s * 4.74, 2.45, cz + 4.35, -s * Math.PI / 2);
-    planter(s * 4.22, cz - 2.95, 0.85);
-    planter(s * 4.22, cz + 2.95, 0.85);
+    planter(s * 4.25, cz - 2.9, 0.82);
+    planter(s * 4.25, cz + 2.9, 0.82);
 
-    /* ---- grabbable product slots ---- */
-    var slots = [
-      { prod: 0, shelf: 0, face: -s, level: 1, dz: 0.1 },
-      { prod: 1, shelf: 0, face: -s, level: 0, dz: -2.6 },
-      { prod: 2, shelf: 1, face: -s, level: 1, dz: -1.4 },
-      { prod: 3, shelf: 1, face: s, level: 0, dz: 2.0 },
-      { prod: 4, shelf: 2, face: -s, level: 2, dz: -2.2 },
-      { prod: 5, shelf: 2, face: -s, level: 1, dz: 2.6 },
-      { prod: 6, table: true, dz: 5.2 },
-      { prod: 7, table: true, dz: -5.2 }
-    ];
-    for (var i = 0; i < 3; i++) buildShelf(store, i, slots);
-
-    /* ---- display tables by the windows ---- */
-    [cz - 5.2, cz + 5.2].forEach(function (tz) {
-      solidBox(1.15, 0.10, 2.7, WHITE, s * 6.05, 0.88, tz);
-      box(0.08, 0.72, 2.55, accentM, s * 6.05 - s * 0.56, 0.48, tz);
-      [[-0.45, -1.2], [0.45, -1.2], [-0.45, 1.2], [0.45, 1.2]].forEach(function (p) {
-        box(0.09, 0.84, 0.09, CHROME, s * 6.05 + p[0], 0.42, tz + p[1]);
+    /* gondola shelving: metal frames, pegboard backs, 3 shelf levels each face */
+    var gStart = Math.min.apply(null, store.posDepths) - 0.95;
+    var gEnd = Math.max.apply(null, store.posDepths) + 0.95;
+    var gLen = gEnd - gStart, gMid = s * (gStart + gEnd) / 2;
+    store.gStart = gStart; store.gEnd = gEnd;
+    var pegM = new THREE.MeshLambertMaterial({ map: pegboardTex(Math.round(gLen * 1.6), 3) });
+    var shelfM = mat(0xd4d9de, 0.45, 0.45), frameM = mat(0x4a525c, 0.5, 0.55);
+    store.gondolas.forEach(function (off, gi) {
+      var gz = cz + off;
+      box(gLen, 1.98, 0.09, pegM, gMid, 1.14, gz).castShadow = false;
+      box(gLen, 0.3, 0.92, frameM, gMid, 0.15, gz);
+      BOARD_Y.concat([2.08]).forEach(function (by, i) {
+        var board = box(gLen, 0.055, 0.98, i === 3 ? accentM : shelfM, gMid, by, gz);
+        if (i < 3) board.castShadow = false;
       });
-      [-0.95, 0.95].forEach(function (dz) {
-        if (store.name === "Fresh Food") {
-          decorSphere(s * 6.05, 1.08, tz + dz, 0.16, pick(store.palette));
-          decorSphere(s * 6.05 - s * 0.3, 1.04, tz + dz + 0.25, 0.13, pick(store.palette));
-        } else if (store.name === "Fashion") {
-          decorBox(s * 6.05, 1.02, tz + dz, 0.5, 0.18, 0.6, pick(store.palette), 0);
-        } else {
-          decorBox(s * 6.05, 1.10, tz + dz, 0.42, 0.34, 0.5, pick(store.palette), 0);
-        }
+      [gStart + 0.06, (gStart + gEnd) / 2, gEnd - 0.06].forEach(function (dep) {
+        box(0.1, 2.12, 0.98, frameM, s * dep, 1.06, gz);
       });
+      addCollider(gMid, gz, gLen + 0.15, 1.08);
+      /* end-cap display at the back end */
+      var ex = s * (gEnd + 0.62);
+      solidBox(0.85, 0.92, 1.05, darkM, ex, 0.46, gz);
+      box(0.95, 0.07, 1.15, WHITEM, ex, 0.96, gz);
+      for (var e = 0; e < 5; e++) {
+        decorBox(ex + (rnd() - 0.5) * 0.3, 1.18 + (e > 2 ? 0.42 : 0), gz + (e % 3 - 1) * 0.32,
+          0.5, 0.4, 0.3, pick(store.cats[gi * 2].colors), rnd() * 0.4 - 0.2);
+      }
     });
-
-    /* ---- feature display at the far end wall ---- */
-    var fz = cz - 6.25;
-    plane(4.6, 0.85, new THREE.MeshBasicMaterial({
-      map: signTex(FEATURE[store.name], hex(store.accent), "#ffffff") }), s * 10, 3.15, cz - 6.74, 0);
-    if (store.name === "Fashion") {
-      var bar = cyl(0.035, 0.035, 6.4, 10, CHROME, s * 10, 1.72, fz);
-      bar.rotation.z = Math.PI / 2;
-      [s * 10 - 3.1, s * 10 + 3.1].forEach(function (x) { cyl(0.04, 0.04, 1.72, 10, CHROME, x, 0.86, fz); });
-      for (var hx = -2.8; hx <= 2.8; hx += 0.56) {
-        decorBox(s * 10 + hx, 1.22, fz, 0.44, 0.92, 0.10, pick(store.palette), 0);
-      }
-      addCollider(s * 10, fz, 6.5, 0.7);
-    } else {
-      solidBox(6.2, 0.85, 0.95, darkM, s * 10, 0.425, fz);
-      box(6.35, 0.08, 1.08, WHITE, s * 10, 0.89, fz);
-      for (var fx = -2.7; fx <= 2.7; fx += 0.62) {
-        if (store.name === "Fresh Food") {
-          decorSphere(s * 10 + fx, 1.10, fz - 0.18, 0.17, pick(store.palette));
-          decorSphere(s * 10 + fx + 0.28, 1.06, fz + 0.22, 0.14, pick(store.palette));
-        } else if (store.name === "Kids Toys") {
-          decorSphere(s * 10 + fx, 1.14, fz, 0.21, pick(store.palette));
-          decorSphere(s * 10 + fx + 0.3, 1.38, fz + 0.1, 0.18, pick(store.palette));
-        } else {
-          decorBox(s * 10 + fx, 1.16, fz, 0.4, 0.46, 0.3, pick(store.palette), 0);
-        }
-      }
+    /* aisle hanging signs at the front of each aisle */
+    var bounds = [-half].concat(store.gondolas, [half]);
+    for (var ai = 0; ai < bounds.length - 1; ai++) {
+      var aisleCenter = (bounds[ai] + bounds[ai + 1]) / 2;
+      var leftCat = ai > 0 ? store.cats[(ai - 1) * 2 + 1] : null;
+      var rightCat = ai < store.gondolas.length ? store.cats[ai * 2] : null;
+      var sub = [leftCat, rightCat].filter(Boolean).map(function (c) { return c.name; }).join("  •  ");
+      hangingSign("AISLE " + (ai + 1), sub, hex(store.dark), "#ffffff", s * (gStart - 0.55), cz + aisleCenter, -s * Math.PI / 2, 2.5, 3.15);
     }
-
-    /* ---- place grabbable products + big name/price tags ---- */
-    slots.forEach(function (sl) {
-      var prod = store.products[sl.prod];
-      var mesh = makeProductMesh(prod.kind, prod.color);
-      var px, py, pz, ry, tagX, tagY;
-      if (sl.table) {
-        px = s * 6.05; py = 0.93; pz = cz + sl.dz; ry = -s * Math.PI / 2;
-        tagX = s * 6.05 - s * 0.66; tagY = 0.99;
-      } else {
-        var shelfX = s * SHELF_X[sl.shelf];
-        px = shelfX + sl.face * 0.20; py = BOARD_Y[sl.level] + 0.035; pz = cz + sl.dz;
-        ry = sl.face * Math.PI / 2;
-        tagX = shelfX + sl.face * 0.52; tagY = BOARD_Y[sl.level] - 0.14;
+    /* back-wall shelving with stock */
+    var bx = s * (store.back - 0.62);
+    box(0.75, 2.15, store.width - 3, frameM, bx, 1.08, cz);
+    BOARD_Y.concat([2.08]).forEach(function (by) { box(0.9, 0.06, store.width - 2.8, shelfM, bx, by, cz).castShadow = false; });
+    addCollider(bx, cz, 0.95, store.width - 2.8);
+    BOARD_Y.forEach(function (by) {
+      for (var dz = -half + 1.9; dz <= half - 1.9; dz += 0.78) {
+        if (rnd() < 0.1) continue;
+        decorBox(bx - s * 0.18, by + 0.28, cz + dz, 0.42, 0.5, 0.6,
+          pick(pick(store.cats).colors), 0);
       }
-      mesh.position.set(px, py, pz);
-      mesh.rotation.y = ry;
-      scene.add(mesh);
-      var tag = plane(0.78, 0.39, new THREE.MeshBasicMaterial({ map: priceTagTex(prod) }),
-        tagX, tagY, pz, ry);
-      var item = { id: grabbables.length, name: prod.name, price: prod.price, kind: prod.kind,
-        color: prod.color, store: store.name, mesh: mesh, tag: tag,
-        homePos: mesh.position.clone(), homeRy: ry, taken: false, animating: false };
-      mesh.userData.pid = item.id;
-      grabbables.push(item);
+    });
+    /* specials crates in the staff corner (checkout approach stays clear) */
+    var crateZ = cz - half + 0.95;
+    solidBox(1.15, 0.78, 1.15, darkM, s * 6.35, 0.39, crateZ);
+    box(1.25, 0.07, 1.25, WHITEM, s * 6.35, 0.82, crateZ);
+    for (var d = 0; d < 5; d++) {
+      decorBox(s * 6.35 + (rnd() - 0.5) * 0.45, 1.07 + (d > 2 ? 0.4 : 0), crateZ + (d % 3 - 1) * 0.34,
+        0.55, 0.42, 0.36, pick(store.cats[0].colors), rnd() * 0.5 - 0.25);
+    }
+    plane(1.5, 0.42, new THREE.MeshBasicMaterial({ map: signTex("SPECIALS", hex(store.accent), "#ffffff") }),
+      s * 6.35, 1.85, crateZ - 0.62, 0);
+
+    /* products on shelves + big name/price tags + filler stock between them */
+    store.products.forEach(function (prod) {
+      var gi = Math.floor(prod.catIdx / 2), face = prod.catIdx % 2 === 0 ? -1 : 1;
+      var level = Math.floor(prod.itemIdx / store.posDepths.length);
+      var posI = prod.itemIdx % store.posDepths.length;
+      var gz = cz + store.gondolas[gi];
+      var size = SHAPE_SIZE[prod.shape];
+      prod.aisle = gi + 1 + (face > 0 ? 1 : 0);
+      prod.pos = new THREE.Vector3(s * store.posDepths[posI], BOARD_Y[level] + 0.03 + size[1] / 2, gz + face * 0.27);
+      prod.size = size; prod.taken = false; prod.animating = false; prod.id = grabbables.length;
+      prod.tag = plane(1.06, 0.5, TAG_PLACEHOLDER,
+        prod.pos.x, BOARD_Y[level] + 0.22, gz + face * 0.515, face > 0 ? 0 : Math.PI);
+      prod.tag.visible = false; prod.tagMade = false;
+      grabbables.push(prod);
+    });
+    store.cats.forEach(function (c, ci) {
+      var gi = Math.floor(ci / 2), face = ci % 2 === 0 ? -1 : 1;
+      var gz = cz + store.gondolas[gi];
+      BOARD_Y.forEach(function (by) {
+        store.posDepths.forEach(function (dep, pi) {
+          if (pi === store.posDepths.length - 1) return;
+          var fx = s * (dep + 0.85), fz = gz + face * 0.27;
+          if (rnd() < 0.45) decorCyl(fx, by + 0.24, fz, 0.17, 0.42, pick(c.colors));
+          else decorBox(fx, by + 0.26, fz, 0.52, 0.46, 0.34, pick(c.colors), 0);
+        });
+      });
     });
 
-    /* ---- staff member inside the store ---- */
+    buildCheckoutCounter(store);
+    /* floor staff near the front, opposite the cashier */
     makePerson({ name: store.staff.name, role: "Staff • " + store.name,
-      x: s * 6.15, z: cz - 2.95, ry: -s * Math.PI / 2,
-      shirt: 0xffffff, apron: store.accent, skin: store.staff.skin, hair: store.staff.hair,
-      pants: store.staff.pants, longHair: store.staff.name === "Sara" || store.staff.name === "Lena",
-      tagBg: hex(store.accent), store: store.name, greeting: store.greeting });
+      x: s * 7.05, z: cz - half + 1.75, ry: -s * Math.PI / 2,
+      shirt: store.staff.shirt, apron: 0xe8e4da, skin: store.staff.skin, hair: store.staff.hair,
+      longHair: store.staff.longHair, tagBg: hex(store.accent), store: store.name, storeKey: store.key,
+      collide: true, greeting: store.greeting });
   }
 
-  /* ================= shopping buggy (always in view, bottom of screen) ================= */
-  var buggy = new THREE.Group(), buggyItems = new THREE.Group();
-  var buggyBaseY = -0.98;
-  function buildBuggy() {
-    var wire = new THREE.MeshStandardMaterial({ color: 0xc3ccd4, roughness: 0.35, metalness: 0.75 });
-    var blue = new THREE.MeshStandardMaterial({ color: 0x2456c8, roughness: 0.55 });
-    var darkM = new THREE.MeshStandardMaterial({ color: 0x22262e, roughness: 0.7 });
-    function BB(w, h, d, m, x, y, z) { return box(w, h, d, m, x, y, z, buggy); }
-    /* basket rims: top, middle, bottom (trapezoid) */
-    [[0.44, 0.82, 0.58], [0.23, 0.74, 0.51], [0.03, 0.64, 0.44]].forEach(function (r) {
-      BB(r[1], 0.035, 0.035, wire, 0, r[0], -r[2] / 2);
-      BB(r[1], 0.035, 0.035, wire, 0, r[0], r[2] / 2);
-      BB(0.035, 0.035, r[2], wire, -r[1] / 2, r[0], 0);
-      BB(0.035, 0.035, r[2], wire, r[1] / 2, r[0], 0);
+  /* product instances: one InstancedMesh per shape, hide/show on grab/restore */
+  function buildProductInstances() {
+    var byShape = {};
+    grabbables.forEach(function (p) { (byShape[p.shape] = byShape[p.shape] || []).push(p); });
+    var material = new THREE.MeshLambertMaterial({ map: packageTex });
+    var dummy = new THREE.Object3D(), col = new THREE.Color();
+    Object.keys(byShape).forEach(function (shape) {
+      var list = byShape[shape];
+      var geo = CYL_SHAPES[shape] ? new THREE.CylinderGeometry(0.5, 0.5, 1, 20) : new THREE.BoxGeometry(1, 1, 1);
+      var im = new THREE.InstancedMesh(geo, material, list.length);
+      list.forEach(function (p, i) {
+        dummy.position.copy(p.pos); dummy.scale.set(p.size[0], p.size[1], p.size[2]); dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        im.setMatrixAt(i, dummy.matrix);
+        im.setColorAt(i, col.setHex(p.color));
+        p.instMesh = im; p.instIndex = i; p.instMatrix = dummy.matrix.clone();
+      });
+      im.castShadow = false; im.receiveShadow = true;
+      scene.add(im);
     });
-    for (var x = -0.36; x <= 0.361; x += 0.12) {
-      BB(0.022, 0.44, 0.022, wire, x, 0.23, -0.255);
-      BB(0.022, 0.44, 0.022, wire, x, 0.23, 0.255);
+  }
+  var ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
+  function setProductVisible(p, visible) {
+    if (!p.instMesh) return;
+    p.instMesh.setMatrixAt(p.instIndex, visible ? p.instMatrix : ZERO_M);
+    p.instMesh.instanceMatrix.needsUpdate = true;
+    if (p.tag && !visible) p.tag.visible = false;
+  }
+
+  /* shoppers: corridor + inside every store, some pushing buggies, some browsing */
+  function buildShoppers() {
+    var looks = [
+      { shirt: 0x5a6b7a, skin: 0x8d5524, hair: 0x14100c, pants: 0x353c44 },
+      { shirt: 0xa87f6b, skin: 0xe8b98d, hair: 0x6b3a1e, pants: 0x44546a, longHair: true },
+      { shirt: 0x4a6b5a, skin: 0xa9744f, hair: 0x241611, pants: 0x2e343c },
+      { shirt: 0x7a5a6e, skin: 0xd9a06b, hair: 0x3a2417, pants: 0x39424e, longHair: true },
+      { shirt: 0x8a8f7a, skin: 0xc68642, hair: 0x1c1410, pants: 0x4a4238 },
+      { shirt: 0x54677c, skin: 0xe8b98d, hair: 0x8a6a4a, pants: 0x2b3138 }
+    ];
+    var li = 0;
+    function shopper(opts) {
+      var look = looks[li++ % looks.length];
+      opts.name = "Guest"; opts.role = "Shopper"; opts.shopper = true; opts.simple = true; opts.tagBg = "#4a525c";
+      opts.shirt = look.shirt; opts.skin = look.skin; opts.hair = look.hair; opts.pants = look.pants; opts.longHair = look.longHair;
+      opts.greeting = opts.greeting || "Excuse me, just doing my shopping.";
+      return makePerson(opts);
     }
-    for (var z = -0.20; z <= 0.201; z += 0.13) {
-      BB(0.022, 0.44, 0.022, wire, -0.375, 0.23, z);
-      BB(0.022, 0.44, 0.022, wire, 0.375, 0.23, z);
-    }
+    /* corridor walkers */
+    shopper({ x: -2.9, z: -9, walker: true, axis: "z", dir: 1, min: -11.5, max: 16.5, speed: 0.85, buggy: true });
+    shopper({ x: 2.9, z: 8, walker: true, axis: "z", dir: -1, min: -11.5, max: 16.5, speed: 0.75 });
+    shopper({ x: -2.9, z: 13, walker: true, axis: "z", dir: -1, min: -11.5, max: 16.5, speed: 0.7 });
+    shopper({ x: 2.9, z: -12, walker: true, axis: "z", dir: 1, min: -11.5, max: 16.5, speed: 0.8, buggy: true,
+      greeting: "Hi! Fresh Food has 120 items, I counted." });
+    /* inside the two full stores */
+    STORES.slice(0, 2).forEach(function (store) {
+      var s = store.side, cz = store.cz;
+      var lo = s < 0 ? -16.2 : 7.4, hi = s < 0 ? -7.4 : 16.2;
+      shopper({ x: s * 11, z: cz, walker: true, axis: "x", dir: s, min: lo, max: hi, speed: 0.72, buggy: true,
+        store: store.name, greeting: "Just pushing my buggy down the middle aisle." });
+      shopper({ x: s * 11.5, z: cz - 3.45, browser: true, ry: Math.PI, store: store.name,
+        greeting: "I am comparing prices here in " + store.name + "." });
+      shopper({ x: s * 13.5, z: cz + 3.45, walker: true, axis: "x", dir: -s, min: lo, max: hi, speed: 0.66,
+        store: store.name });
+    });
+    /* inside the test stores */
+    STORES.slice(2).forEach(function (store) {
+      shopper({ x: store.side * 10.8, z: store.cz, browser: true, ry: store.side > 0 ? Math.PI : 0,
+        store: store.name, greeting: "Browsing the " + store.name + " test store." });
+    });
+  }
+
+  buildShell();
+  STORES.forEach(buildStore);
+  buildProductInstances();
+  buildDecor();
+  buildShoppers();
+
+  /* ================= your buggy (always in view) ================= */
+  var buggy = new THREE.Group(), buggyItems = new THREE.Group(), buggyBaseY = -0.94;
+  (function buildBuggy() {
+    var wire = new THREE.MeshLambertMaterial({ color: 0xb4bcc4 });
+    var blue = new THREE.MeshLambertMaterial({ color: 0x2f4a67 });
+    var darkM = new THREE.MeshLambertMaterial({ color: 0x24282e });
+    function BB(w, h, d, m, x, y, z) { return box(w, h, d, m, x, y, z, buggy); }
+    [[0.44,0.82,0.58],[0.23,0.74,0.51],[0.03,0.64,0.44]].forEach(function (r) {
+      BB(r[1], 0.035, 0.035, wire, 0, r[0], -r[2] / 2); BB(r[1], 0.035, 0.035, wire, 0, r[0], r[2] / 2);
+      BB(0.035, 0.035, r[2], wire, -r[1] / 2, r[0], 0); BB(0.035, 0.035, r[2], wire, r[1] / 2, r[0], 0);
+    });
+    for (var x = -0.36; x <= 0.361; x += 0.12) { BB(0.022, 0.44, 0.022, wire, x, 0.23, -0.255); BB(0.022, 0.44, 0.022, wire, x, 0.23, 0.255); }
+    for (var z = -0.2; z <= 0.201; z += 0.13) { BB(0.022, 0.44, 0.022, wire, -0.375, 0.23, z); BB(0.022, 0.44, 0.022, wire, 0.375, 0.23, z); }
     for (var bx = -0.27; bx <= 0.271; bx += 0.135) BB(0.03, 0.03, 0.44, wire, bx, 0.02, 0);
-    /* blue child-seat flap + handle you push */
-    var flap = BB(0.70, 0.17, 0.03, blue, 0, 0.20, 0.25); flap.rotation.x = 0.18;
-    var handle = cyl(0.028, 0.028, 0.80, 14, blue, 0, 0.54, 0.36, buggy);
-    handle.rotation.z = Math.PI / 2;
-    BB(0.04, 0.04, 0.20, wire, -0.36, 0.50, 0.32);
-    BB(0.04, 0.04, 0.20, wire, 0.36, 0.50, 0.32);
-    /* legs + wheels */
-    [[-0.27, -0.20], [0.27, -0.20], [-0.27, 0.20], [0.27, 0.20]].forEach(function (p) {
-      BB(0.035, 0.20, 0.035, wire, p[0], -0.06, p[1]);
-      var wheel = cyl(0.095, 0.095, 0.055, 18, darkM, p[0], -0.19, p[1], buggy);
-      wheel.rotation.z = Math.PI / 2;
+    var flap = BB(0.7, 0.17, 0.03, blue, 0, 0.2, 0.25); flap.rotation.x = 0.18;
+    var handle = cyl(0.028, 0.028, 0.8, 14, blue, 0, 0.54, 0.36, buggy); handle.rotation.z = Math.PI / 2;
+    BB(0.04, 0.04, 0.2, wire, -0.36, 0.5, 0.32); BB(0.04, 0.04, 0.2, wire, 0.36, 0.5, 0.32);
+    [[-0.27,-0.2],[0.27,-0.2],[-0.27,0.2],[0.27,0.2]].forEach(function (p) {
+      BB(0.035, 0.2, 0.035, wire, p[0], -0.06, p[1]);
+      var wheel = cyl(0.095, 0.095, 0.055, 18, darkM, p[0], -0.19, p[1], buggy); wheel.rotation.z = Math.PI / 2;
     });
     buggy.add(buggyItems);
     buggy.traverse(function (o) {
-      if (o.isMesh) {
-        o.material = o.material.clone();
-        o.material.depthTest = false;
-        o.renderOrder = 999;
-        o.castShadow = false; o.receiveShadow = false;
-      }
+      if (o.isMesh) { o.material = o.material.clone(); o.material.depthTest = false; o.renderOrder = 999; o.castShadow = false; o.receiveShadow = false; }
     });
     camera.add(buggy);
-    adjustBuggy();
-  }
+  })();
   function adjustBuggy() {
     var aspect = window.innerWidth / window.innerHeight;
-    if (aspect < 0.8) { buggyBaseY = -0.80; buggy.scale.setScalar(0.62); buggy.position.set(0, buggyBaseY, -1.45); }
+    if (aspect < 0.8) { buggyBaseY = -0.8; buggy.scale.setScalar(0.62); buggy.position.set(0, buggyBaseY, -1.45); }
     else if (aspect < 1.3) { buggyBaseY = -0.88; buggy.scale.setScalar(0.85); buggy.position.set(0, buggyBaseY, -1.28); }
-    else { buggyBaseY = -0.94; buggy.scale.setScalar(0.95); buggy.position.set(0, buggyBaseY, -1.30); }
+    else { buggyBaseY = -0.94; buggy.scale.setScalar(0.95); buggy.position.set(0, buggyBaseY, -1.3); }
   }
+  adjustBuggy();
+  var cart = [];
   function rebuildBuggyItems() {
     while (buggyItems.children.length) buggyItems.remove(buggyItems.children[0]);
-    cart.forEach(function (item, i) {
-      var mini = makeProductMesh(item.kind, item.color);
-      mini.scale.setScalar(0.60);
-      var col = i % 3, row = Math.floor(i / 3) % 2, layer = Math.floor(i / 6);
-      mini.position.set(-0.22 + col * 0.22, 0.15 + layer * 0.26, -0.13 + row * 0.26);
+    cart.slice(0, 12).forEach(function (item, i) {
+      var mini = new THREE.Mesh(
+        CYL_SHAPES[item.shape] ? new THREE.CylinderGeometry(0.16, 0.16, 0.34, 14) : new THREE.BoxGeometry(0.34, 0.3, 0.24),
+        new THREE.MeshLambertMaterial({ map: packageTex, color: item.color, depthTest: false }));
+      mini.renderOrder = 998;
+      var colI = i % 3, row = Math.floor(i / 3) % 2, layer = Math.floor(i / 6);
+      mini.position.set(-0.22 + colI * 0.22, 0.2 + layer * 0.28, -0.13 + row * 0.26);
       mini.rotation.y = (i % 5 - 2) * 0.3;
-      mini.traverse(function (o) {
-        if (o.isMesh) {
-          o.material = o.material.clone();
-          o.material.depthTest = false;
-          o.renderOrder = 998;
-          o.castShadow = false; o.receiveShadow = false;
-        }
-      });
       buggyItems.add(mini);
     });
   }
 
-  /* ================= build the world ================= */
-  buildShell();
-  buildCheckout();
-  buildOutside();
-  STORES.forEach(buildStore);
-  buildDecor();
-  buildBuggy();
+  var targetRing = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 10, 36),
+    new THREE.MeshBasicMaterial({ color: 0xe8b34b }));
+  targetRing.rotation.x = Math.PI / 2; targetRing.visible = false; scene.add(targetRing);
 
-  var targetRing = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.04, 10, 36),
-    new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xffb703, emissiveIntensity: 1.6, roughness: 0.4 }));
-  targetRing.rotation.x = Math.PI / 2;
-  targetRing.visible = false;
-  scene.add(targetRing);
-
-  /* ================= player + collision ================= */
+  /* ================= player + collision + controls ================= */
   var player = { pos: new THREE.Vector3(0, EYE, 18.1), yaw: 0, pitch: -0.02, bobT: 0 };
   var keys = {}, joyVec = { x: 0, y: 0 }, padState = { walk: false, left: false, right: false };
-  var cart = [], panelOpen = false, currentGrab = null, nearCheckout = false;
+  var panelOpen = false, chatOpen = false, chatStore = null;
+  var currentGrab = null, nearCheckoutStore = null, currentStore = null;
   var grabAnim = null, receiptItems = null, orderNo = 1000;
-
   function collides(x, z) {
-    if (x < -14.55 || x > 14.55 || z < -18.55 || z > 19.55) return true;
+    if (x < -19.55 || x > 19.55 || z < -13.1 || z > 19.55) return true;
     var r = 0.35;
     for (var i = 0; i < colliders.length; i++) {
       var c = colliders[i];
@@ -1467,21 +1250,16 @@
     if (!collides(player.pos.x + dx, player.pos.z)) player.pos.x += dx;
     if (!collides(player.pos.x, player.pos.z + dz)) player.pos.z += dz;
   }
-  function stepForward(dist) {
-    movePlayer(-Math.sin(player.yaw) * dist, -Math.cos(player.yaw) * dist);
-  }
+  function stepForward(dist) { movePlayer(-Math.sin(player.yaw) * dist, -Math.cos(player.yaw) * dist); }
 
-  /* keyboard: Arrows/WASD move literally (left = strafe left, etc.),
-     relative to where you are looking. Q/E and drag turn the camera.
-     Listening on window + focusing the scene means no special click first. */
   var KEY_CHIPS = { ArrowLeft: "keyLeft", KeyA: "keyLeft", ArrowRight: "keyRight", KeyD: "keyRight",
                     ArrowUp: "keyUp", KeyW: "keyUp", ArrowDown: "keyDown", KeyS: "keyDown" };
   function canonicalKey(e) {
-    if (e.code && /^(ArrowUp|ArrowDown|ArrowLeft|ArrowRight|Key[WASDQEFGCB]|Space|Escape|ShiftLeft|ShiftRight)$/.test(e.code)) return e.code;
+    if (e.code && /^(ArrowUp|ArrowDown|ArrowLeft|ArrowRight|Key[WASDQEFGCBT]|Space|Escape|ShiftLeft|ShiftRight)$/.test(e.code)) return e.code;
     var k = (e.key || "").toLowerCase();
     var byKey = { arrowup: "ArrowUp", arrowdown: "ArrowDown", arrowleft: "ArrowLeft", arrowright: "ArrowRight",
-                  w: "KeyW", a: "KeyA", s: "KeyS", d: "KeyD", q: "KeyQ", e: "KeyE",
-                  f: "KeyF", g: "KeyG", c: "KeyC", b: "KeyB", " ": "Space", escape: "Escape", shift: "ShiftLeft" };
+      w: "KeyW", a: "KeyA", s: "KeyS", d: "KeyD", q: "KeyQ", e: "KeyE", f: "KeyF", g: "KeyG",
+      c: "KeyC", b: "KeyB", t: "KeyT", " ": "Space", escape: "Escape", shift: "ShiftLeft" };
     return byKey[k] || e.code || "";
   }
   function isTyping(e) {
@@ -1489,10 +1267,9 @@
     return !!(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable));
   }
   function lightChip(code, on) {
-    var id = KEY_CHIPS[code];
-    if (!id) return;
-    var stillHeld = Object.keys(KEY_CHIPS).some(function (c) { return KEY_CHIPS[c] === id && keys[c]; });
-    document.getElementById(id).classList.toggle("lit", on || stillHeld);
+    var id = KEY_CHIPS[code]; if (!id) return;
+    var held = Object.keys(KEY_CHIPS).some(function (c) { return KEY_CHIPS[c] === id && keys[c]; });
+    document.getElementById(id).classList.toggle("lit", on || held);
   }
   function focusScene() {
     if (document.activeElement !== container) {
@@ -1500,49 +1277,38 @@
     }
   }
   window.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { if (chatOpen) closeChat(); else closePanel(); return; }
     if (isTyping(e) || e.ctrlKey || e.metaKey || e.altKey) return;
     var code = canonicalKey(e);
-    keys[code] = true;
-    lightChip(code, true);
-    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].indexOf(code) >= 0) e.preventDefault();
-    if (code === "Escape") closePanel();
-    if (panelOpen || e.repeat) return;
+    keys[code] = true; lightChip(code, true);
+    if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].indexOf(code) >= 0) e.preventDefault();
+    if (panelOpen || chatOpen || e.repeat) return;
     if (code === "KeyG" || code === "KeyF" || code === "Space") {
-      if (nearCheckout) openCheckout();
+      if (nearCheckoutStore) openCheckout(nearCheckoutStore);
       else if (currentGrab) grabItem(currentGrab);
     }
-    if (code === "KeyC" && nearCheckout) openCheckout();
+    if (code === "KeyC" && nearCheckoutStore) openCheckout(nearCheckoutStore);
     if (code === "KeyB") openBuggyList();
+    if (code === "KeyT" && currentStore) openChat(currentStore);
   });
   window.addEventListener("keyup", function (e) {
-    var code = canonicalKey(e);
-    keys[code] = false;
-    lightChip(code, false);
+    var code = canonicalKey(e); keys[code] = false; lightChip(code, false);
   });
   window.addEventListener("blur", function () {
     Object.keys(keys).forEach(function (c) { keys[c] = false; });
-    ["keyLeft", "keyUp", "keyDown", "keyRight"].forEach(function (id) {
-      document.getElementById(id).classList.remove("lit");
-    });
+    ["keyLeft","keyUp","keyDown","keyRight"].forEach(function (id) { document.getElementById(id).classList.remove("lit"); });
   });
-  /* grab keyboard focus on load and on any tap outside a panel/button,
-     and hand it back after directory/pad/buggy buttons so arrows keep moving */
   focusScene();
   document.addEventListener("pointerdown", function (e) {
-    if (!e.target.closest || (!e.target.closest("#panelWrap") && !e.target.closest("button"))) focusScene();
+    if (!e.target.closest || (!e.target.closest(".wrap") && !e.target.closest("button"))) focusScene();
   });
   document.addEventListener("click", function (e) {
     var btn = e.target.closest ? e.target.closest("button") : null;
-    if (btn && !(e.target.closest && e.target.closest("#panelWrap"))) { btn.blur(); focusScene(); }
+    if (btn && !(e.target.closest && e.target.closest(".wrap"))) { btn.blur(); focusScene(); }
   });
-  /* read-only hook so keyboard movement can be verified in a probe run */
-  window.__digitalMall = {
-    playerPosition: function () { return { x: player.pos.x, z: player.pos.z, yaw: player.yaw }; }
-  };
 
-  /* drag to look + tap a product to grab it */
-  var raycaster = new THREE.Raycaster();
-  var drag = null;
+  /* drag to look + tap a product to grab */
+  var raycaster = new THREE.Raycaster(), drag = null;
   renderer.domElement.addEventListener("pointerdown", function (e) {
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0, t: performance.now() };
     renderer.domElement.setPointerCapture(e.pointerId);
@@ -1559,81 +1325,86 @@
     if (!drag || e.pointerId !== drag.id) return;
     var wasTap = drag.moved < 9 && performance.now() - drag.t < 450;
     drag = null;
-    if (!wasTap || panelOpen) return;
-    var ndc = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1,
-                                -(e.clientY / window.innerHeight) * 2 + 1);
+    if (!wasTap || panelOpen || chatOpen) return;
+    var ndc = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-    var meshes = grabbables.filter(function (it) { return !it.taken && !it.animating; })
-                           .map(function (it) { return it.mesh; });
-    var hits = raycaster.intersectObjects(meshes, true);
-    if (!hits.length) return;
-    var node = hits[0].object;
-    while (node && node.userData.pid == null) node = node.parent;
-    if (!node) return;
-    var item = grabbables[node.userData.pid];
-    var dist = Math.hypot(player.pos.x - item.homePos.x, player.pos.z - item.homePos.z);
-    if (dist < 4.4) grabItem(item);
+    var meshes = [];
+    grabbables.forEach(function (p) { if (p.instMesh && meshes.indexOf(p.instMesh) < 0) meshes.push(p.instMesh); });
+    var hits = raycaster.intersectObjects(meshes, false);
+    if (!hits.length || hits[0].instanceId == null) return;
+    var item = null;
+    for (var i = 0; i < grabbables.length; i++) {
+      if (grabbables[i].instMesh === hits[0].object && grabbables[i].instIndex === hits[0].instanceId) { item = grabbables[i]; break; }
+    }
+    if (!item || item.taken || item.animating) return;
+    var dist = Math.hypot(player.pos.x - item.pos.x, player.pos.z - item.pos.z);
+    if (dist < 4.6) grabItem(item);
     else toast(item.name + " " + money(item.price) + " — walk closer to grab it");
   });
   renderer.domElement.addEventListener("pointercancel", function () { drag = null; });
 
-  /* joystick */
-  var joy = document.getElementById("joy"), knob = document.getElementById("joyKnob");
-  var joyId = null;
+  /* joystick + hold buttons */
+  var joy = document.getElementById("joy"), knob = document.getElementById("joyKnob"), joyId = null;
   function joyMove(e) {
     var rect = joy.getBoundingClientRect();
-    var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-    var dx = e.clientX - cx, dy = e.clientY - cy;
-    var max = rect.width / 2 - 8;
-    var len = Math.hypot(dx, dy);
+    var dx = e.clientX - (rect.left + rect.width / 2), dy = e.clientY - (rect.top + rect.height / 2);
+    var max = rect.width / 2 - 8, len = Math.hypot(dx, dy);
     if (len > max) { dx = dx / len * max; dy = dy / len * max; }
     knob.style.transform = "translate(" + dx + "px," + dy + "px)";
     joyVec.x = dx / max; joyVec.y = dy / max;
   }
   joy.addEventListener("pointerdown", function (e) { joyId = e.pointerId; joy.setPointerCapture(e.pointerId); joyMove(e); e.preventDefault(); });
   joy.addEventListener("pointermove", function (e) { if (e.pointerId === joyId) joyMove(e); });
-  function joyEnd(e) {
-    if (e.pointerId !== joyId) return;
-    joyId = null; joyVec.x = 0; joyVec.y = 0; knob.style.transform = "";
-  }
+  function joyEnd(e) { if (e.pointerId !== joyId) return; joyId = null; joyVec.x = 0; joyVec.y = 0; knob.style.transform = ""; }
   joy.addEventListener("pointerup", joyEnd);
   joy.addEventListener("pointercancel", joyEnd);
-
-  /* hold-to-walk / turn buttons (a quick tap also takes one step) */
   function bindPad(id, key, tapAction) {
     var el = document.getElementById(id), downAt = 0;
-    el.addEventListener("pointerdown", function (e) {
-      padState[key] = true; downAt = performance.now(); el.classList.add("held"); e.preventDefault();
-    });
+    el.addEventListener("pointerdown", function (e) { padState[key] = true; downAt = performance.now(); el.classList.add("held"); e.preventDefault(); });
     function up() {
       if (!padState[key]) return;
       padState[key] = false; el.classList.remove("held");
       if (performance.now() - downAt < 260) tapAction();
     }
-    el.addEventListener("pointerup", up);
-    el.addEventListener("pointercancel", up);
-    el.addEventListener("pointerleave", up);
+    el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); el.addEventListener("pointerleave", up);
   }
-  bindPad("btnWalk", "walk", function () { if (!panelOpen) stepForward(0.95); });
+  bindPad("btnWalk", "walk", function () { if (!panelOpen && !chatOpen) stepForward(0.95); });
   bindPad("btnLeft", "left", function () { player.yaw += 0.38; });
   bindPad("btnRight", "right", function () { player.yaw -= 0.38; });
 
-  /* ================= UI: directory, toast, buggy, panels ================= */
+  /* ================= UI: toast, directory, buggy, checkout ================= */
   var toastEl = document.getElementById("toast"), toastTimer = null;
   function toast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add("show");
+    toastEl.textContent = msg; toastEl.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2800);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 3000);
   }
   function cartTotal() { return cart.reduce(function (sum, it) { return sum + it.price; }, 0); }
   var buggyPill = document.getElementById("buggyPill");
   function updateBuggyPill() {
-    buggyPill.textContent = "Buggy: " + cart.length + (cart.length === 1 ? " item" : " items") +
-      " • " + money(cartTotal()) + " — View list";
+    buggyPill.textContent = "Buggy: " + cart.length + (cart.length === 1 ? " item" : " items") + " • " + money(cartTotal()) + " — View list";
   }
   buggyPill.addEventListener("click", function () { openBuggyList(); });
 
+  function storeByKey(key) { return STORES.filter(function (s) { return s.key === key; })[0]; }
+  function teleport(x, z, yaw, msg) {
+    closePanel(); if (chatOpen) closeChat();
+    player.pos.set(x, EYE, z); player.yaw = yaw; player.pitch = -0.02;
+    if (msg) toast(msg);
+  }
+  function goEntrance() { teleport(0, 18.1, 0, "Mall entrance — walk straight in"); }
+  function goStore(store) {
+    teleport(store.side * 6.4, store.cz, -store.side * Math.PI / 2,
+      store.name + " — you are inside. " + store.products.length + " items, aisles ahead.");
+  }
+  function goCashier(store) {
+    teleport(store.checkout.spotX, store.checkout.spotZ, Math.PI,
+      store.name + " checkout — " + store.cashier.name + " is at the counter");
+  }
+  function goBack(store) {
+    teleport(store.side * (store.back - 2.2), store.cz, -store.side * Math.PI / 2,
+      store.name + " back aisle — end of the store");
+  }
   var directory = document.getElementById("directory");
   function dirButton(label, color, fn) {
     var btn = document.createElement("button");
@@ -1643,117 +1414,108 @@
     btn.addEventListener("click", fn);
     directory.appendChild(btn);
   }
-  function teleport(x, z, yaw, msg) {
-    closePanel();
-    player.pos.set(x, EYE, z); player.yaw = yaw; player.pitch = -0.02;
-    if (msg) toast(msg);
-  }
-  dirButton("Entrance", "#37b6e8", function () { teleport(0, 18.1, 0, "Mall entrance — walk straight in"); });
-  STORES.forEach(function (store) {
-    dirButton(store.short, hex(store.accent), function () {
-      teleport(store.side * 2.6, store.cz, -store.side * Math.PI / 2,
-        store.name + " door — walk in, then grab from the shelves");
-    });
-  });
-  dirButton("Cashier", "#c2185b", function () { teleport(0, -13.2, 0, "Cashier ahead — Maya is at the counter"); });
+  dirButton("Entrance", "#7fb8c9", goEntrance);
+  dirButton("Fresh Food", hex(STORES[0].accent), function () { goStore(STORES[0]); });
+  dirButton("Fresh Cashier", "#8c2f4a", function () { goCashier(STORES[0]); });
+  dirButton("Future Tech", hex(STORES[1].accent), function () { goStore(STORES[1]); });
+  dirButton("Tech Cashier", "#8c2f4a", function () { goCashier(STORES[1]); });
+  dirButton("Pharmacy", hex(STORES[2].accent), function () { goStore(STORES[2]); });
+  dirButton("Body Care", hex(STORES[3].accent), function () { goStore(STORES[3]); });
 
-  var panelWrap = document.getElementById("panelWrap");
-  var panelBody = document.getElementById("panelBody");
+  var panelWrap = document.getElementById("panelWrap"), panelBody = document.getElementById("panelBody");
   function openPanel(kicker, title, html) {
     document.getElementById("panelKicker").textContent = kicker;
     document.getElementById("panelTitle").textContent = title;
     panelBody.innerHTML = html;
-    panelWrap.classList.add("open");
-    panelOpen = true;
+    panelWrap.classList.add("open"); panelOpen = true;
   }
   function closePanel() {
     if (!panelOpen) return;
-    panelWrap.classList.remove("open");
-    panelOpen = false;
-    if (receiptItems) {
-      receiptItems.forEach(restoreProduct);
-      receiptItems = null;
-    }
+    panelWrap.classList.remove("open"); panelOpen = false;
+    if (receiptItems) { receiptItems.forEach(restoreProduct); receiptItems = null; }
+    focusScene();
   }
   panelWrap.addEventListener("pointerdown", function (e) { if (e.target === panelWrap) closePanel(); });
   function restoreProduct(item) {
     item.taken = false; item.animating = false;
-    item.mesh.visible = true;
-    item.mesh.position.copy(item.homePos);
-    item.mesh.rotation.set(0, item.homeRy, 0);
-    item.mesh.scale.setScalar(1);
-    item.tag.visible = true;
+    setProductVisible(item, true);
   }
   function rowsHTML(items, withRemove) {
     return items.map(function (it, i) {
       return '<div class="row"><div class="swatch" style="background:' + hex(it.color) + '"></div>' +
-        '<div class="info"><div class="name">' + it.name + '</div>' +
-        '<div class="from">' + it.store + '</div></div>' +
-        '<div class="price">' + money(it.price) + '</div>' +
-        (withRemove ? '<button class="remove-btn" data-remove="' + i + '">Remove</button>' : "") +
-        "</div>";
+        '<div class="info"><div class="name">' + it.name + '</div><div class="from">' + it.store + " • " + it.category + "</div></div>" +
+        '<div class="price">' + money(it.price) + "</div>" +
+        (withRemove ? '<button class="remove-btn" data-remove="' + i + '">Remove</button>' : "") + "</div>";
     }).join("");
   }
   function totalsHTML(subtotal) {
     var tax = subtotal * TAX;
-    return '<div class="totals">' +
-      '<div class="line"><span>Subtotal</span><span>' + money(subtotal) + "</span></div>" +
+    return '<div class="totals"><div class="line"><span>Subtotal</span><span>' + money(subtotal) + "</span></div>" +
       '<div class="line"><span>Tax (13% HST)</span><span>' + money(tax) + "</span></div>" +
       '<div class="line grand"><span>Total</span><span>' + money(subtotal + tax) + "</span></div></div>";
   }
+  var checkoutStore = null;
   function wirePanelButtons() {
     panelBody.querySelectorAll("[data-remove]").forEach(function (btn) {
       btn.addEventListener("click", function () { removeFromCart(Number(btn.getAttribute("data-remove"))); });
     });
     panelBody.querySelectorAll("[data-act]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        var act = btn.getAttribute("data-act");
+        var act = btn.getAttribute("data-act"), key = btn.getAttribute("data-store");
         if (act === "close") closePanel();
-        else if (act === "cashier") teleport(0, -13.2, 0, "Cashier ahead — Maya is at the counter");
-        else if (act === "entrance") teleport(0, 18.1, 0, "Mall entrance — walk straight in");
+        else if (act === "cashier") goCashier(storeByKey(key));
+        else if (act === "store") goStore(storeByKey(key));
+        else if (act === "entrance") goEntrance();
         else if (act === "pay") payNow();
+        else if (act === "ask") { var st = storeByKey(key); closePanel(); openChat(st); }
       });
     });
   }
   function openBuggyList() {
+    var here = currentStore || STORES[0];
     if (!cart.length) {
       openPanel("Your buggy", "Buggy is empty",
-        '<p class="empty">Walk into a store, stand by a product on the shelf, and tap the big <b>GRAB</b> button. It will land in your buggy.</p>' +
-        '<button class="big-btn" data-act="entrance">Go to the entrance</button>' +
+        '<p class="empty">Walk inside a store, stand by a product on the shelf, and tap the big <b>GRAB</b> button. It will land in your buggy.</p>' +
+        '<button class="big-btn" data-act="store" data-store="fresh">Go inside Fresh Food (120 items)</button>' +
+        '<button class="big-btn" data-act="store" data-store="tech">Go inside Future Tech (120 items)</button>' +
         '<button class="ghost-btn" data-act="close">Close — keep walking</button>');
     } else {
       openPanel("Your buggy", "In your buggy (" + cart.length + ")",
         rowsHTML(cart, true) + totalsHTML(cartTotal()) +
-        '<button class="big-btn" data-act="cashier">Walk to the cashier</button>' +
+        '<button class="big-btn" data-act="cashier" data-store="' + here.key + '">Check out at ' + here.name + " (" + here.cashier.name + ")</button>" +
         '<button class="ghost-btn" data-act="close">Close — keep shopping</button>');
     }
     wirePanelButtons();
   }
   function removeFromCart(index) {
-    var item = cart[index];
-    if (!item) return;
+    var item = cart[index]; if (!item) return;
     cart.splice(index, 1);
     restoreProduct(item);
     rebuildBuggyItems(); updateBuggyPill();
     toast(item.name + " put back on the shelf");
     openBuggyList();
   }
-  function openCheckout() {
+  function openCheckout(store) {
+    checkoutStore = store;
+    var banner = '<div class="test-banner">TEST — NO REAL PAYMENT</div>';
     if (!cart.length) {
-      openPanel("Checkout", "Buggy is empty",
-        '<p class="empty">Maya the cashier is ready, but there is nothing in your buggy yet. Grab something from a store first.</p>' +
-        '<button class="big-btn" data-act="entrance">Go shopping</button>' +
+      openPanel(store.name + " checkout", store.cashier.name + " the cashier",
+        banner + '<p class="empty">' + store.cashier.name + " is ready at the " + store.name +
+        " counter, but your buggy is empty. Grab something from the aisles first.</p>" +
+        '<button class="big-btn" data-act="store" data-store="' + store.key + '">Walk the aisles</button>' +
+        '<button class="ghost-btn" data-act="ask" data-store="' + store.key + '">Ask ' + store.staff.name + " (staff)</button>" +
         '<button class="ghost-btn" data-act="close">Close</button>');
     } else {
-      openPanel("Checkout — Maya the cashier", "Pay at the counter",
-        rowsHTML(cart, false) + totalsHTML(cartTotal()) +
-        '<button class="big-btn pay" data-act="pay">Pay ' + money(cartTotal() * (1 + TAX)) + " (demo)</button>" +
+      openPanel(store.name + " checkout — cashier " + store.cashier.name, "Pay at the counter",
+        banner + rowsHTML(cart, false) + totalsHTML(cartTotal()) +
+        '<button class="big-btn pay" data-act="pay">Pay ' + money(cartTotal() * (1 + TAX)) + " — TEST</button>" +
         '<button class="ghost-btn" data-act="close">Not yet — keep shopping</button>');
     }
     wirePanelButtons();
   }
   function payNow() {
-    if (!cart.length) return;
+    if (!cart.length || !checkoutStore) return;
+    var store = checkoutStore;
     receiptItems = cart.slice();
     var subtotal = cartTotal();
     orderNo++;
@@ -1762,54 +1524,180 @@
     var lines = receiptItems.map(function (it) {
       return '<div class="line"><span>' + it.name + "</span><span>" + money(it.price) + "</span></div>";
     }).join("");
-    openPanel("Receipt #" + orderNo, "Thank you!",
-      '<div class="receipt"><div class="paid">PAID ✓</div>' + lines +
+    openPanel("Receipt #" + orderNo + " — " + store.name, "Thank you!",
+      '<div class="receipt"><div class="paid">PAID ✓</div>' +
+      '<div class="test">TEST — NO REAL PAYMENT</div>' +
+      '<div class="line"><span>Store</span><span>' + store.name + "</span></div>" +
+      '<div class="line"><span>Cashier</span><span>' + store.cashier.name + "</span></div>" + lines +
       '<div class="line"><span>Subtotal</span><span>' + money(subtotal) + "</span></div>" +
       '<div class="line"><span>Tax (13% HST)</span><span>' + money(subtotal * TAX) + "</span></div>" +
       '<div class="line grand"><span>Total paid</span><span>' + money(subtotal * (1 + TAX)) + "</span></div>" +
-      '<div class="thanks">Demo only — no real payment.<br>Your buggy is empty again.</div></div>' +
+      '<div class="thanks">Test checkout only — no real payment.<br>Your buggy is empty again.</div></div>' +
       '<button class="big-btn" data-act="close">Keep shopping</button>');
     wirePanelButtons();
-    toast("Paid " + money(subtotal * (1 + TAX)) + " — receipt shown");
+    toast("TEST paid " + money(subtotal * (1 + TAX)) + " at " + store.name + " — receipt shown");
   }
+
+  /* ================= staff live chat: instant answers + ASAP fallback ================= */
+  var chatWrap = document.getElementById("chatWrap"), chatMsgs = document.getElementById("chatMsgs"),
+      chatInput = document.getElementById("chatInput");
+  function normWords(text) {
+    return text.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean)
+      .map(function (w) { return w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w; });
+  }
+  function findProduct(store, question) {
+    var stop = { where:1, is:1, the:1, a:1, an:1, do:1, you:1, have:1, price:1, of:1, for:1, much:1, how:1,
+      find:1, can:1, i:1, get:1, me:1, please:1, check:1, cost:1, sell:1, any:1, in:1, on:1, at:1, to:1 };
+    var words = normWords(question).filter(function (w) { return !stop[w]; });
+    if (!words.length) return null;
+    var best = null, bestScore = 0;
+    store.products.forEach(function (p) {
+      var nameWords = normWords(p.name + " " + p.category);
+      var score = 0;
+      words.forEach(function (w) { if (nameWords.indexOf(w) >= 0) score += w.length > 3 ? 2 : 1; });
+      if (score > bestScore) { bestScore = score; best = p; }
+    });
+    return bestScore >= 2 ? best : null;
+  }
+  function answerQuestion(store, question) {
+    var q = question.toLowerCase();
+    var staff = store.staff.name;
+    if (/\b(hi|hello|hey|salam)\b/.test(q))
+      return { text: "Hello! I am " + staff + " from " + store.name + ". Ask me where something is, a price, our hours, deals, or where checkout is." };
+    if (/hour|open|close|when/.test(q))
+      return { text: store.name + " is open every day from 8:00 a.m. to 10:00 p.m. The mall entrance opens at 7:30 a.m." };
+    if (/checkout|cashier|pay|till|register/.test(q))
+      return { text: "Checkout is inside " + store.name + ", near the entrance. " + store.cashier.name +
+        " is the cashier there. Walk to the counter and tap the big CHECKOUT button. It is a test, no real payment." };
+    if (/deal|sale|offer|discount|special|cheap/.test(q)) {
+      var deals = [store.products[2], store.products[Math.floor(store.products.length / 2)], store.products[store.products.length - 4]];
+      return { text: "Today's deals in " + store.name + ": " + deals.map(function (p) {
+        return p.name + " " + money(p.price) + " (Aisle " + p.aisle + ", " + p.category + ")"; }).join("; ") + "." };
+    }
+    if (/^price check\.?$/.test(q.trim()) || q.trim() === "price")
+      return { text: "Of course — type the product name and I will tell you the price and aisle right away." };
+    if (/buggy|cart|basket/.test(q))
+      return { text: "Your buggy is at the bottom of your screen. Tap GRAB by a product to put it in, tap the buggy bar to see your list, then check out with " + store.cashier.name + "." };
+    if (/thank/.test(q))
+      return { text: "You are welcome! Anything else you need in " + store.name + "?" };
+    var found = findProduct(store, question);
+    if (found)
+      return { text: found.name + " is in Aisle " + found.aisle + " (" + found.category + ") here in " +
+        store.name + ". Price: " + money(found.price) + ". Stand by it and tap GRAB to put it in your buggy." };
+    for (var i = 0; i < STORES.length; i++) {
+      if (STORES[i] === store) continue;
+      var other = findProduct(STORES[i], question);
+      if (other)
+        return { text: "We do not carry " + other.name + " in " + store.name + ", but " + STORES[i].name +
+          " has it: Aisle " + other.aisle + " (" + other.category + "), " + money(other.price) + "." };
+    }
+    return { waiting: true, text: "Good question — I do not have that answer instantly. I have sent it to our team and we will answer ASAP right here in this chat." };
+  }
+  function escHtml(t) {
+    return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function renderChat() {
+    var store = chatStore; if (!store) return;
+    chatMsgs.innerHTML = store.chat.map(function (m) {
+      return '<div class="msg ' + m.from + '"><span class="who">' +
+        (m.from === "staff" ? store.staff.name + " • " + store.name + " staff" : "You") + "</span>" + escHtml(m.text) +
+        (m.waiting ? '<br><span class="waiting">WAITING FOR STAFF REPLY — ASAP</span>' : "") + "</div>";
+    }).join("");
+    chatMsgs.scrollTop = chatMsgs.scrollHeight;
+  }
+  function openChat(store) {
+    chatStore = store; chatOpen = true;
+    document.getElementById("chatAvatar").textContent = store.staff.name.charAt(0);
+    document.getElementById("chatAvatar").style.background = hex(store.accent);
+    document.getElementById("chatTitle").textContent = store.staff.name + " — " + store.name + " staff";
+    document.getElementById("chatSub").textContent = "● Online — answers instantly, or ASAP";
+    if (!store.chatStarted) {
+      store.chatStarted = true;
+      store.chat.push({ from: "staff", text: "Hi! I am " + store.staff.name + ", staff in " + store.name +
+        " (" + store.products.length + " items in this store). Ask me where something is or tap a question below. I answer instantly — if I do not know, I will get back to you ASAP." });
+    }
+    var example = store.products[0].name;
+    var chips = ["Where is " + example + "?", "Price check", "Opening hours", "Where is checkout?", "Today's deals"];
+    document.getElementById("chatChips").innerHTML = chips.map(function (c) {
+      return '<button type="button" class="chip" data-chip="' + c.replace(/"/g, "&quot;") + '">' + c + "</button>";
+    }).join("");
+    document.querySelectorAll("#chatChips .chip").forEach(function (btn) {
+      btn.addEventListener("click", function () { sendChat(btn.getAttribute("data-chip")); });
+    });
+    renderChat();
+    chatWrap.classList.add("open");
+    if (window.innerWidth > 700) setTimeout(function () { chatInput.focus(); }, 60);
+  }
+  function closeChat() {
+    chatWrap.classList.remove("open"); chatOpen = false;
+    chatInput.blur(); focusScene();
+  }
+  document.getElementById("chatClose").addEventListener("click", closeChat);
+  chatWrap.addEventListener("pointerdown", function (e) { if (e.target === chatWrap) closeChat(); });
+  function sendChat(text) {
+    var store = chatStore; if (!store || !text.trim()) return null;
+    store.chat.push({ from: "me", text: text.trim() });
+    renderChat();
+    var typing = document.createElement("div");
+    typing.className = "msg staff typing";
+    typing.innerHTML = '<span class="who">' + store.staff.name + " is typing…</span>";
+    chatMsgs.appendChild(typing);
+    chatMsgs.scrollTop = chatMsgs.scrollHeight;
+    var answer = answerQuestion(store, text);
+    setTimeout(function () {
+      store.chat.push({ from: "staff", text: answer.text, waiting: !!answer.waiting });
+      if (chatOpen && chatStore === store) renderChat();
+    }, reduced ? 60 : 480);
+    return answer;
+  }
+  document.getElementById("chatForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = chatInput.value;
+    chatInput.value = "";
+    sendChat(text);
+    chatInput.focus();
+  });
+  var askBtn = document.getElementById("askBtn");
+  askBtn.addEventListener("click", function () { if (currentStore) openChat(currentStore); });
 
   /* ================= grabbing ================= */
   function grabItem(item) {
-    if (!item || item.taken || item.animating || panelOpen) return;
+    if (!item || item.taken || item.animating || panelOpen || chatOpen) return;
     document.getElementById("help").classList.add("faded");
-    if (reduced) { finishGrab(item); return; }
     item.animating = true;
-    item.tag.visible = false;
-    grabAnim = { item: item, start: performance.now(), from: item.mesh.position.clone() };
+    setProductVisible(item, false);
+    if (reduced) { finishGrab(item); return; }
+    var fly = new THREE.Mesh(
+      CYL_SHAPES[item.shape] ? new THREE.CylinderGeometry(0.5, 0.5, 1, 18) : new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshLambertMaterial({ map: packageTex, color: item.color }));
+    fly.scale.set(item.size[0], item.size[1], item.size[2]);
+    fly.position.copy(item.pos);
+    scene.add(fly);
+    grabAnim = { item: item, mesh: fly, start: performance.now(), from: item.pos.clone() };
   }
   function finishGrab(item) {
     item.taken = true; item.animating = false;
-    item.mesh.visible = false; item.tag.visible = false;
     cart.push(item);
     rebuildBuggyItems(); updateBuggyPill();
     toast(item.name + " in your buggy • Total " + money(cartTotal()));
   }
   var actionBtn = document.getElementById("actionBtn");
   actionBtn.addEventListener("click", function () {
-    if (nearCheckout) openCheckout();
+    if (nearCheckoutStore) openCheckout(nearCheckoutStore);
     else if (currentGrab) grabItem(currentGrab);
   });
 
-  /* ================= zone, greeting, action detection ================= */
-  var whereEl = document.getElementById("where");
-  var greetingEl = document.getElementById("greeting");
-  var currentZone = "Entrance", greetingKey = "", actionKey = "";
-  function zoneAt() {
+  /* ================= context: zone, greeting, action buttons ================= */
+  var whereEl = document.getElementById("where"), greetingEl = document.getElementById("greeting");
+  var currentZone = "Entrance", greetingKey = "", actionKey = "", askKey = "";
+  function storeAt() {
     var x = player.pos.x, z = player.pos.z;
-    if (z > 14) return "Entrance";
-    if (z < -14) return "Cashier";
-    if (Math.abs(x) > 5) {
-      for (var i = 0; i < STORES.length; i++) {
-        var s = STORES[i];
-        if (Math.sign(x) === s.side && Math.abs(z - s.cz) <= 7) return s.name;
-      }
+    if (Math.abs(x) <= 5) return null;
+    for (var i = 0; i < STORES.length; i++) {
+      var s = STORES[i];
+      if (Math.sign(x) === s.side && Math.abs(z - s.cz) <= s.width / 2 && Math.abs(x) <= s.back + 0.4) return s;
     }
-    return "Mall corridor";
+    return null;
   }
   function angleLerp(a, b, t) {
     var d = (b - a) % (Math.PI * 2);
@@ -1817,18 +1705,29 @@
     if (d < -Math.PI) d += Math.PI * 2;
     return a + d * t;
   }
+  var tagTick = 0;
   function updateContext() {
-    var zone = zoneAt();
-    if (zone !== currentZone) {
-      currentZone = zone;
-      whereEl.textContent = zone;
-      if (zone !== "Mall corridor") toast("You are at: " + zone);
+    if ((tagTick++ % 15) === 0) {
+      grabbables.forEach(function (p) {
+        if (!p.tag) return;
+        p.tag.visible = !p.taken && !p.animating &&
+          Math.hypot(player.pos.x - p.pos.x, player.pos.z - p.pos.z) < 8;
+        if (p.tag.visible && !p.tagMade) {
+          p.tagMade = true;
+          p.tag.material = new THREE.MeshBasicMaterial({ map: priceTagTex(p) });
+        }
+      });
     }
-    /* nearest person greeting */
+    currentStore = storeAt();
+    var zone = currentStore ? currentStore.name :
+      player.pos.z > 14 ? "Entrance" : player.pos.z < -11 ? "Mall corridor (north end)" : "Mall corridor";
+    if (zone !== currentZone) {
+      currentZone = zone; whereEl.textContent = zone;
+      if (currentStore) toast("Inside " + currentStore.name + " — " + currentStore.products.length + " items");
+    }
     var nearest = null, nearestDist = 3.9;
     people.forEach(function (p) {
-      var px = p.walker ? p.group.position.x : p.x;
-      var pz = p.walker ? p.group.position.z : p.z;
+      var px = p.group.position.x, pz = p.group.position.z;
       var d = Math.hypot(player.pos.x - px, player.pos.z - pz);
       if (d < nearestDist) { nearestDist = d; nearest = p; }
     });
@@ -1837,61 +1736,65 @@
       greetingKey = gKey;
       if (nearest) {
         var text = nearest.greeting;
-        if (nearest.name === "Maya" && !cart.length)
-          text = "Hello! Your buggy is empty — grab things in the stores, then come back to me.";
+        if (nearest.role.indexOf("Cashier") === 0 && !cart.length)
+          text = "Hello! I am " + nearest.name + ". Your buggy is empty — grab things in the aisles, then come back to me.";
         greetingEl.innerHTML = "<b>" + nearest.name + " (" + nearest.role + "):</b> " + text;
         greetingEl.classList.add("show");
       } else greetingEl.classList.remove("show");
     }
-    /* checkout / grab action */
-    nearCheckout = Math.abs(player.pos.x) < 3.6 && player.pos.z > -16.3 &&
-      Math.hypot(player.pos.x, player.pos.z + 15.2) < 3.7;
+    nearCheckoutStore = null;
+    STORES.forEach(function (s) {
+      if (Math.hypot(player.pos.x - s.checkout.x, player.pos.z - (s.checkout.z - 0.8)) < 2.3) nearCheckoutStore = s;
+    });
     currentGrab = null;
-    if (!nearCheckout && !panelOpen) {
-      var fwdX = -Math.sin(player.yaw), fwdZ = -Math.cos(player.yaw);
-      var best = 3.45;
+    if (!nearCheckoutStore && !panelOpen && !chatOpen) {
+      var fwdX = -Math.sin(player.yaw), fwdZ = -Math.cos(player.yaw), best = 3.75;
       grabbables.forEach(function (it) {
         if (it.taken || it.animating) return;
-        var dx = it.homePos.x - player.pos.x, dz = it.homePos.z - player.pos.z;
+        var dx = it.pos.x - player.pos.x, dz = it.pos.z - player.pos.z;
         var d = Math.hypot(dx, dz);
         if (d >= best) return;
         var dot = d > 0.01 ? (dx * fwdX + dz * fwdZ) / d : 1;
-        if (d < 1.55 || dot > 0.70) { best = d; currentGrab = it; }
+        if (d < 1.5 || dot > 0.68) { best = d; currentGrab = it; }
       });
     }
-    var aKey = panelOpen ? "none" : nearCheckout ? "checkout" : currentGrab ? "grab" + currentGrab.id : "none";
+    var aKey = (panelOpen || chatOpen) ? "none" : nearCheckoutStore ? "co-" + nearCheckoutStore.key :
+      currentGrab ? "grab" + currentGrab.id : "none";
     if (aKey !== actionKey) {
       actionKey = aKey;
-      if (aKey === "checkout") {
+      if (nearCheckoutStore && aKey !== "none") {
         actionBtn.className = "show checkout";
-        actionBtn.innerHTML = "CHECKOUT<small>" + (cart.length
-          ? cart.length + (cart.length === 1 ? " item" : " items") + " • " + money(cartTotal() * (1 + TAX)) + " with tax — tap to pay Maya"
-          : "Your buggy is empty — grab something first") + "</small>";
-      } else if (currentGrab) {
+        actionBtn.innerHTML = "CHECKOUT — " + nearCheckoutStore.name + "<small>" + (cart.length
+          ? cart.length + (cart.length === 1 ? " item" : " items") + " • " + money(cartTotal() * (1 + TAX)) +
+            " with tax — pay " + nearCheckoutStore.cashier.name + " (TEST)"
+          : "Buggy empty — grab something first • Cashier: " + nearCheckoutStore.cashier.name) + "</small>";
+      } else if (currentGrab && aKey !== "none") {
         actionBtn.className = "show";
-        actionBtn.innerHTML = "GRAB — " + currentGrab.name +
-          "<small>" + money(currentGrab.price) + " • " + currentGrab.store + " — put it in your buggy</small>";
-      } else {
-        actionBtn.className = "";
-        actionBtn.innerHTML = "";
-      }
+        actionBtn.innerHTML = "GRAB — " + currentGrab.name + "<small>" + money(currentGrab.price) + " • " +
+          currentGrab.store + ", Aisle " + currentGrab.aisle + " — put it in your buggy</small>";
+      } else { actionBtn.className = ""; actionBtn.innerHTML = ""; }
     }
-    if (currentGrab && !panelOpen) {
+    var askK = currentStore && !panelOpen && !chatOpen ? currentStore.key : "";
+    if (askK !== askKey) {
+      askKey = askK;
+      if (currentStore && askK) {
+        askBtn.className = "show";
+        askBtn.innerHTML = "ASK STAFF<small>" + currentStore.staff.name + " • " + currentStore.name + " — instant chat</small>";
+      } else { askBtn.className = ""; askBtn.innerHTML = ""; }
+    }
+    if (currentGrab && !panelOpen && !chatOpen) {
       targetRing.visible = true;
-      targetRing.position.set(currentGrab.homePos.x, currentGrab.homePos.y + 0.04, currentGrab.homePos.z);
+      targetRing.position.set(currentGrab.pos.x, currentGrab.pos.y - currentGrab.size[1] / 2 + 0.05, currentGrab.pos.z);
     } else targetRing.visible = false;
   }
 
   /* ================= main loop ================= */
-  var lastT = performance.now(), elapsed = 0, frameCount = 0;
-
+  var lastT = performance.now(), elapsed = 0, frameCount = 0, fpsFrames = 0, fpsTime = 0, fps = 0;
   function update(dt) {
     var moving = false;
-    if (!panelOpen) {
+    if (!panelOpen && !chatOpen) {
       if (keys.KeyQ || padState.left) player.yaw += 1.85 * dt;
       if (keys.KeyE || padState.right) player.yaw -= 1.85 * dt;
-      /* literal movement: left/right strafe sideways, up/down go forward/back;
-         only Q/E, drag and the Turn buttons change where you look */
       var fwd = 0, strafe = 0;
       if (keys.KeyW || keys.ArrowUp) fwd += 1;
       if (keys.KeyS || keys.ArrowDown) fwd -= 1;
@@ -1905,88 +1808,85 @@
         if (mag > 1) { fwd /= mag; strafe /= mag; }
         var speed = (keys.ShiftLeft || keys.ShiftRight) ? 5.6 : 3.4;
         var sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
-        movePlayer((-sin * fwd + cos * strafe) * speed * dt,
-                   (-cos * fwd - sin * strafe) * speed * dt);
+        movePlayer((-sin * fwd + cos * strafe) * speed * dt, (-cos * fwd - sin * strafe) * speed * dt);
         player.bobT += dt * 8.5;
       }
     }
-    var bob = (!reduced && moving) ? Math.sin(player.bobT) * 0.035 : 0;
+    var bob = (!reduced && moving) ? Math.sin(player.bobT) * 0.032 : 0;
     camera.position.set(player.pos.x, EYE + bob, player.pos.z);
     camera.rotation.set(player.pitch, player.yaw, 0);
-    buggy.position.y = buggyBaseY + (!reduced && moving ? Math.sin(player.bobT * 2) * 0.014 : 0);
-    buggy.rotation.z = (!reduced && moving) ? Math.sin(player.bobT) * 0.018 : 0;
+    buggy.position.y = buggyBaseY + (!reduced && moving ? Math.sin(player.bobT * 2) * 0.013 : 0);
+    buggy.rotation.z = (!reduced && moving) ? Math.sin(player.bobT) * 0.016 : 0;
 
-    /* grab animation: product flies into the buggy */
     if (grabAnim) {
       var t = Math.min((performance.now() - grabAnim.start) / 620, 1);
       var target = new THREE.Vector3();
-      buggy.getWorldPosition(target); target.y += 0.30;
+      buggy.getWorldPosition(target); target.y += 0.3;
       var mid = grabAnim.from.clone().lerp(target, 0.5); mid.y += 0.75;
-      var a = grabAnim.from.clone().lerp(mid, t);
-      var b = mid.clone().lerp(target, t);
-      grabAnim.item.mesh.position.copy(a.lerp(b, t));
-      grabAnim.item.mesh.rotation.y += dt * 7;
-      grabAnim.item.mesh.scale.setScalar(1 - t * 0.45);
-      if (t >= 1) { var done = grabAnim.item; grabAnim = null; finishGrab(done); }
+      var a = grabAnim.from.clone().lerp(mid, t), b = mid.clone().lerp(target, t);
+      grabAnim.mesh.position.copy(a.lerp(b, t));
+      grabAnim.mesh.rotation.y += dt * 7;
+      var sc = 1 - t * 0.45;
+      grabAnim.mesh.scale.set(grabAnim.item.size[0] * sc, grabAnim.item.size[1] * sc, grabAnim.item.size[2] * sc);
+      if (t >= 1) { var done = grabAnim.item; scene.remove(grabAnim.mesh); grabAnim = null; finishGrab(done); }
     }
     if (targetRing.visible && !reduced) {
-      var pulse = 1 + Math.sin(elapsed * 5) * 0.10;
+      var pulse = 1 + Math.sin(elapsed * 5) * 0.09;
       targetRing.scale.set(pulse, pulse, 1);
     }
-
-    /* people: idle sway, wave + face you when near; shoppers walk the corridor */
     people.forEach(function (p) {
-      var px = p.walker ? p.group.position.x : p.x;
-      var pz = p.walker ? p.group.position.z : p.z;
+      var px = p.group.position.x, pz = p.group.position.z;
       var dist = Math.hypot(player.pos.x - px, player.pos.z - pz);
-      var near = dist < 3.9;
       if (p.walker) {
-        p.group.position.z += p.walkDir * p.speed * dt * (reduced ? 0.4 : 1);
-        if (p.group.position.z > 12.4) { p.walkDir = -1; p.group.rotation.y = Math.PI; }
-        if (p.group.position.z < -12.4) { p.walkDir = 1; p.group.rotation.y = 0; }
-        var swing = Math.sin(elapsed * 6.4 + p.phase) * (reduced ? 0.15 : 0.5);
-        p.legL.rotation.x = swing; p.legR.rotation.x = -swing;
-        p.armL.rotation.x = -swing * 0.7; p.armR.rotation.x = swing * 0.35;
-        p.armR.rotation.z = -0.30;
-        p.group.position.y = Math.abs(Math.cos(elapsed * 6.4 + p.phase)) * 0.035;
-      } else {
-        var sway = reduced ? 0 : Math.sin(elapsed * 1.7 + p.phase) * 0.07;
-        p.armL.rotation.x = sway;
-        p.armL.rotation.z = 0.16;
-        if (near && !reduced) {
-          p.armR.rotation.z = -2.45 + Math.sin(elapsed * 7 + p.phase) * 0.45;
-          p.armR.rotation.x = 0;
+        var sp = p.speed * (reduced ? 0.4 : 1);
+        if (p.axis === "z") {
+          p.group.position.z += p.dir * sp * dt;
+          if (p.group.position.z > p.max) p.dir = -1;
+          if (p.group.position.z < p.min) p.dir = 1;
+          p.group.rotation.y = angleLerp(p.group.rotation.y, p.dir > 0 ? 0 : Math.PI, Math.min(1, dt * 4));
         } else {
-          p.armR.rotation.z = -0.16;
-          p.armR.rotation.x = -sway;
+          p.group.position.x += p.dir * sp * dt;
+          if (p.group.position.x > p.max) p.dir = -1;
+          if (p.group.position.x < p.min) p.dir = 1;
+          p.group.rotation.y = angleLerp(p.group.rotation.y, p.dir > 0 ? Math.PI / 2 : -Math.PI / 2, Math.min(1, dt * 4));
         }
+        var swing = Math.sin(elapsed * 6.2 + p.phase) * (reduced ? 0.14 : 0.46);
+        p.legL.rotation.x = swing; p.legR.rotation.x = -swing;
+        if (p.buggy) { p.armL.rotation.x = -0.72; p.armR.rotation.x = -0.72; p.armL.rotation.z = 0.3; p.armR.rotation.z = -0.3; }
+        else { p.armL.rotation.x = -swing * 0.7; p.armR.rotation.x = swing * 0.7; }
+        p.group.position.y = Math.abs(Math.cos(elapsed * 6.2 + p.phase)) * 0.03;
+      } else if (p.browser) {
+        var reach = reduced ? -0.5 : -0.55 + Math.sin(elapsed * 1.15 + p.phase) * 0.38;
+        p.armR.rotation.x = reach; p.armR.rotation.z = -0.18;
+        p.armL.rotation.x = reduced ? 0 : Math.sin(elapsed * 1.4 + p.phase) * 0.06;
+        p.head.rotation.x = reduced ? 0 : 0.12 + Math.sin(elapsed * 0.9 + p.phase) * 0.07;
+      } else {
+        var sway = reduced ? 0 : Math.sin(elapsed * 1.6 + p.phase) * 0.06;
+        p.armL.rotation.x = sway; p.armL.rotation.z = 0.13;
+        if (dist < 3.9 && !reduced) { p.armR.rotation.z = -2.35 + Math.sin(elapsed * 6.5 + p.phase) * 0.4; p.armR.rotation.x = 0; }
+        else { p.armR.rotation.z = -0.13; p.armR.rotation.x = -sway; }
         var targetRy = p.baseRy;
-        if (dist < 4.6) targetRy = Math.atan2(player.pos.x - p.x, player.pos.z - p.z);
+        if (dist < 4.6) targetRy = Math.atan2(player.pos.x - px, player.pos.z - pz);
         p.group.rotation.y = angleLerp(p.group.rotation.y, targetRy, Math.min(1, dt * 5));
-        p.head.rotation.x = reduced ? 0 : Math.sin(elapsed * 1.3 + p.phase) * 0.05;
+        p.head.rotation.x = reduced ? 0 : Math.sin(elapsed * 1.25 + p.phase) * 0.045;
       }
     });
-
     updateContext();
   }
-
-  /* adaptive resolution: slow devices drop pixel ratio so walking stays smooth */
-  var qualityStep = 1, qualityFrames = 0, qualityTime = 0;
+  var qualityStep = 0, qualityFrames = 0, qualityTime = 0;
   function adaptQuality(realDt) {
     qualityFrames++; qualityTime += realDt;
-    if (qualityFrames < 6) return;
+    if (qualityFrames < 8) return;
     var avg = qualityTime / qualityFrames;
     qualityFrames = 0; qualityTime = 0;
-    var cap = Math.min(window.devicePixelRatio || 1, window.innerWidth > 1100 ? 1 : 1.2);
+    var cap = Math.min(window.devicePixelRatio || 1, 1) * 0.8;
     var levels = [cap, cap * 0.8, cap * 0.62, cap * 0.5];
-    if (avg > 0.06 && qualityStep < levels.length - 1) {
-      qualityStep = Math.min(levels.length - 1, qualityStep + (avg > 0.15 ? 2 : 1));
-      renderer.setPixelRatio(levels[qualityStep]);
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    } else if (avg < 0.017 && qualityStep > 0) {
+    if (avg > 0.055 && qualityStep < levels.length - 1) {
+      qualityStep = Math.min(levels.length - 1, qualityStep + (avg > 0.14 ? 2 : 1));
+      renderer.setPixelRatio(levels[qualityStep]); renderer.setSize(window.innerWidth, window.innerHeight);
+    } else if (avg < 0.0165 && qualityStep > 0) {
       qualityStep--;
-      renderer.setPixelRatio(levels[qualityStep]);
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(levels[qualityStep]); renderer.setSize(window.innerWidth, window.innerHeight);
     }
   }
   function frame() {
@@ -1997,27 +1897,55 @@
       var dt = Math.min(realDt, 0.1);
       lastT = now;
       adaptQuality(realDt);
-      elapsed += dt;
-      frameCount++;
-      if (frameCount % 30 === 0) renderer.shadowMap.needsUpdate = true;
+      fpsFrames++; fpsTime += realDt;
+      if (fpsTime >= 1) { fps = Math.round(fpsFrames / fpsTime); fpsFrames = 0; fpsTime = 0; }
+      elapsed += dt; frameCount++;
+      if (frameCount % 90 === 0) renderer.shadowMap.needsUpdate = true;
       update(dt);
       renderer.render(scene, camera);
-    } catch (e) {
-      showErr(e && e.message ? e.message : String(e));
-    }
+      if (frameCount === 2) { var ld = document.getElementById("loading"); if (ld) ld.style.display = "none"; }
+    } catch (e) { showErr(e && e.message ? e.message : String(e)); }
   }
-  updateBuggyPill();
+  updateBuggyPill(); updateContext();
   if (document.readyState === "complete") requestAnimationFrame(frame);
   else window.addEventListener("load", function () { requestAnimationFrame(frame); });
-
   window.addEventListener("resize", function () {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.fov = fovForAspect(camera.aspect);
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth > 1100 ? 1 : 1.2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     adjustBuggy();
   });
+
+  /* verification hook (read-only state + same actions the buttons use) */
+  window.__digitalMall = {
+    counts: function () {
+      var out = {};
+      STORES.forEach(function (s) { out[s.name] = s.products.length; });
+      out.shoppers = shoppers.length;
+      out.people = people.length;
+      return out;
+    },
+    playerPosition: function () { return { x: player.pos.x, z: player.pos.z, yaw: player.yaw, zone: currentZone, fps: fps }; },
+    cart: function () { return cart.map(function (i) { return i.name; }); },
+    go: function (place) {
+      if (place === "entrance") goEntrance();
+      else {
+        var parts = place.split("-"), store = storeByKey(parts[0]);
+        if (!store) return false;
+        if (parts[1] === "cashier") goCashier(store);
+        else if (parts[1] === "back") goBack(store);
+        else goStore(store);
+      }
+      updateContext();
+      return true;
+    },
+    grabNearest: function () { updateContext(); if (currentGrab) { var n = currentGrab.name; grabItem(currentGrab); return n; } return null; },
+    checkout: function (key) { openCheckout(storeByKey(key)); },
+    pay: function () { payNow(); },
+    askStaff: function (key, q) { var st = storeByKey(key); openChat(st); return sendChat(q); },
+    chatLog: function (key) { return storeByKey(key).chat; }
+  };
 })();
 </script>
 </body>
