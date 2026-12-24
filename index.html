@@ -14,7 +14,7 @@
     background: #9fd3ee; color: #fff;
     user-select: none; -webkit-user-select: none;
   }
-  #scene { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+  #scene { position: fixed; inset: 0; touch-action: none; cursor: grab; outline: none; }
   #scene:active { cursor: grabbing; }
   canvas { display: block; }
   button { font-family: inherit; }
@@ -44,16 +44,21 @@
 
   /* ---------- help + toast + greeting ---------- */
   #help {
-    position: fixed; left: 50%; transform: translateX(-50%); top: 92px; z-index: 9;
+    position: fixed; left: 50%; transform: translateX(-50%); top: 118px; z-index: 9;
     text-align: center; pointer-events: none;
-    background: rgba(10,38,64,.85); border: 2px solid rgba(255,209,102,.7);
-    border-radius: 16px; padding: 9px 20px; max-width: min(94vw, 820px);
-    font-size: 18px; font-weight: 700; line-height: 1.35;
-    transition: opacity 1.2s;
+    background: rgba(10,38,64,.88); border: 3px solid rgba(255,209,102,.85);
+    border-radius: 18px; padding: 12px 24px; max-width: min(94vw, 900px);
+    font-size: 24px; font-weight: 800; line-height: 1.4;
   }
-  #help.faded { opacity: 0; }
+  #help .sub { display: block; font-size: 18px; font-weight: 700; opacity: .95; margin-top: 2px; }
+  #help .key {
+    display: inline-block; min-width: 34px; padding: 1px 8px; margin: 0 2px;
+    border: 2px solid rgba(255,255,255,.75); border-bottom-width: 4px; border-radius: 8px;
+    background: rgba(255,255,255,.14); font-size: 22px; line-height: 1.25; vertical-align: middle;
+  }
+  #help .key.lit { background: #ffd166; color: #14304d; border-color: #ffffff; }
   #toast {
-    position: fixed; z-index: 40; left: 50%; top: 196px;
+    position: fixed; z-index: 40; left: 50%; top: 262px;
     transform: translate(-50%, -14px); opacity: 0; pointer-events: none;
     background: #ffd166; color: #14304d; font-size: 20px; font-weight: 900;
     padding: 13px 26px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.4);
@@ -62,7 +67,7 @@
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
   #greeting {
     position: fixed; z-index: 12; left: 50%; transform: translateX(-50%);
-    top: 96px;
+    top: 262px;
     background: #ffffff; color: #14304d; border: 3px solid #14304d;
     font-size: 19px; font-weight: 800; line-height: 1.3;
     padding: 11px 20px; border-radius: 20px; max-width: min(92vw, 560px);
@@ -232,7 +237,7 @@
 </head>
 <body>
 
-<div id="scene" aria-label="3D mall interior. Drag to look around. Walk into stores, grab products into your buggy, then go to the cashier."></div>
+<div id="scene" tabindex="0" aria-label="3D mall interior. Use arrow keys or W A S D to move left, right, forward and back. Drag or press Q and E to turn. Walk into stores, grab products into your buggy, then go to the cashier."></div>
 
 <nav id="topbar" aria-label="Mall directory">
   <div class="label">Maple Grand <span>Mall</span>
@@ -241,7 +246,7 @@
   <div id="directory" style="display:contents"></div>
 </nav>
 
-<div id="help">Walk: <b>W A S D</b> / joystick / <b>Walk</b> button &nbsp;•&nbsp; Drag to look &nbsp;•&nbsp; Go into a store, stand by a product, tap <b>GRAB</b> &nbsp;•&nbsp; Then walk to the <b>Cashier</b> at the far end</div>
+<div id="help"><span class="key" id="keyLeft">&#8592;</span><span class="key" id="keyUp">&#8593;</span><span class="key" id="keyDown">&#8595;</span><span class="key" id="keyRight">&#8594;</span> Arrows/WASD move: left, right, forward, back. Drag or Q/E to turn.<span class="sub">Stand by a product, press <b>G</b> or tap <b>GRAB</b> &nbsp;•&nbsp; Then walk to the <b>Cashier</b> at the far end</span></div>
 <div id="greeting" role="status"></div>
 <button id="actionBtn" aria-live="polite"></button>
 <button id="buggyPill" aria-label="Open your buggy list">Buggy: 0 items • $0.00 — View list</button>
@@ -1466,19 +1471,74 @@
     movePlayer(-Math.sin(player.yaw) * dist, -Math.cos(player.yaw) * dist);
   }
 
+  /* keyboard: Arrows/WASD move literally (left = strafe left, etc.),
+     relative to where you are looking. Q/E and drag turn the camera.
+     Listening on window + focusing the scene means no special click first. */
+  var KEY_CHIPS = { ArrowLeft: "keyLeft", KeyA: "keyLeft", ArrowRight: "keyRight", KeyD: "keyRight",
+                    ArrowUp: "keyUp", KeyW: "keyUp", ArrowDown: "keyDown", KeyS: "keyDown" };
+  function canonicalKey(e) {
+    if (e.code && /^(ArrowUp|ArrowDown|ArrowLeft|ArrowRight|Key[WASDQEFGCB]|Space|Escape|ShiftLeft|ShiftRight)$/.test(e.code)) return e.code;
+    var k = (e.key || "").toLowerCase();
+    var byKey = { arrowup: "ArrowUp", arrowdown: "ArrowDown", arrowleft: "ArrowLeft", arrowright: "ArrowRight",
+                  w: "KeyW", a: "KeyA", s: "KeyS", d: "KeyD", q: "KeyQ", e: "KeyE",
+                  f: "KeyF", g: "KeyG", c: "KeyC", b: "KeyB", " ": "Space", escape: "Escape", shift: "ShiftLeft" };
+    return byKey[k] || e.code || "";
+  }
+  function isTyping(e) {
+    var t = e.target;
+    return !!(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable));
+  }
+  function lightChip(code, on) {
+    var id = KEY_CHIPS[code];
+    if (!id) return;
+    var stillHeld = Object.keys(KEY_CHIPS).some(function (c) { return KEY_CHIPS[c] === id && keys[c]; });
+    document.getElementById(id).classList.toggle("lit", on || stillHeld);
+  }
+  function focusScene() {
+    if (document.activeElement !== container) {
+      try { container.focus({ preventScroll: true }); } catch (err) { container.focus(); }
+    }
+  }
   window.addEventListener("keydown", function (e) {
-    keys[e.code] = true;
-    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].indexOf(e.code) >= 0) e.preventDefault();
-    if (e.code === "Escape") closePanel();
-    if (panelOpen) return;
-    if (e.code === "KeyG" || e.code === "KeyF" || e.code === "Space") {
+    if (isTyping(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+    var code = canonicalKey(e);
+    keys[code] = true;
+    lightChip(code, true);
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].indexOf(code) >= 0) e.preventDefault();
+    if (code === "Escape") closePanel();
+    if (panelOpen || e.repeat) return;
+    if (code === "KeyG" || code === "KeyF" || code === "Space") {
       if (nearCheckout) openCheckout();
       else if (currentGrab) grabItem(currentGrab);
     }
-    if (e.code === "KeyC" && nearCheckout) openCheckout();
-    if (e.code === "KeyB") openBuggyList();
+    if (code === "KeyC" && nearCheckout) openCheckout();
+    if (code === "KeyB") openBuggyList();
   });
-  window.addEventListener("keyup", function (e) { keys[e.code] = false; });
+  window.addEventListener("keyup", function (e) {
+    var code = canonicalKey(e);
+    keys[code] = false;
+    lightChip(code, false);
+  });
+  window.addEventListener("blur", function () {
+    Object.keys(keys).forEach(function (c) { keys[c] = false; });
+    ["keyLeft", "keyUp", "keyDown", "keyRight"].forEach(function (id) {
+      document.getElementById(id).classList.remove("lit");
+    });
+  });
+  /* grab keyboard focus on load and on any tap outside a panel/button,
+     and hand it back after directory/pad/buggy buttons so arrows keep moving */
+  focusScene();
+  document.addEventListener("pointerdown", function (e) {
+    if (!e.target.closest || (!e.target.closest("#panelWrap") && !e.target.closest("button"))) focusScene();
+  });
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("button") : null;
+    if (btn && !(e.target.closest && e.target.closest("#panelWrap"))) { btn.blur(); focusScene(); }
+  });
+  /* read-only hook so keyboard movement can be verified in a probe run */
+  window.__digitalMall = {
+    playerPosition: function () { return { x: player.pos.x, z: player.pos.z, yaw: player.yaw }; }
+  };
 
   /* drag to look + tap a product to grab it */
   var raycaster = new THREE.Raycaster();
@@ -1824,13 +1884,14 @@
 
   /* ================= main loop ================= */
   var lastT = performance.now(), elapsed = 0, frameCount = 0;
-  setTimeout(function () { document.getElementById("help").classList.add("faded"); }, 16000);
 
   function update(dt) {
     var moving = false;
     if (!panelOpen) {
       if (keys.KeyQ || padState.left) player.yaw += 1.85 * dt;
       if (keys.KeyE || padState.right) player.yaw -= 1.85 * dt;
+      /* literal movement: left/right strafe sideways, up/down go forward/back;
+         only Q/E, drag and the Turn buttons change where you look */
       var fwd = 0, strafe = 0;
       if (keys.KeyW || keys.ArrowUp) fwd += 1;
       if (keys.KeyS || keys.ArrowDown) fwd -= 1;
